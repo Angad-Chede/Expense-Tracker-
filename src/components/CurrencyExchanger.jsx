@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { convertCurrency } from "../utils/currencyAPI";
+import PageWrapper from "./PageWrapper";
 
 function CurrencyExchanger() {
 
@@ -23,56 +24,57 @@ function CurrencyExchanger() {
 
   };
 return (
-<div className="currency-page">
+<PageWrapper>
+    <div className="currency-page">
 
-  <div className="converter-wrapper">
+        <div className="converter-wrapper">
 
-    <div className="converter-card">
+        <div className="converter-card">
 
-      <h2 className="converter-title">Currency Converter</h2>
+            <h2 className="converter-title">Currency Converter</h2>
 
-      <div className="converter-row">
+            <div className="converter-row">
 
-        <input
-          className="converter-input"
-          type="number"
-          value={amount}
-          onChange={(e)=>setAmount(e.target.value)}
-        />
+                <input
+                    className="converter-input"
+                    type="number"
+                    value={amount}
+                    onChange={(e)=>setAmount(e.target.value)}
+                />
 
-        <select
-          className="converter-select"
-          value={from}
-          onChange={(e)=>setFrom(e.target.value)}
-        >
-          <option>USD</option>
-          <option>INR</option>
-          <option>EUR</option>
-        </select>
+                <select
+                    className="converter-select"
+                    value={from}
+                    onChange={(e)=>setFrom(e.target.value)}
+                >
+                    <option>USD</option>
+                    <option>INR</option>
+                    <option>EUR</option>
+                </select>
 
-        →
+                →
 
-        <select
-          className="converter-select"
-          value={to}
-          onChange={(e)=>setTo(e.target.value)}
-        >
-          <option>INR</option>
-          <option>USD</option>
-          <option>EUR</option>
-        </select>
+                <select
+                    className="converter-select"
+                    value={to}
+                    onChange={(e)=>setTo(e.target.value)}
+                >
+                    <option>INR</option>
+                    <option>USD</option>
+                    <option>EUR</option>
+                </select>
 
-        <button className="converter-btn" onClick={handleConvert}>
-          Convert
-        </button>
+                <button className="converter-btn" onClick={handleConvert}>
+                    Convert
+                </button>
 
-      </div>
+            </div>
 
-      {result !== null && (
-        <div className="converter-result">
-          Result: ₹ {result.toFixed(2)}
-        </div>
-      )}
+            {result !== null && (
+                <div className="converter-result">
+                    Result: ₹ {result.toFixed(2)}
+                </div>
+          )}
 
     </div>
 
@@ -98,9 +100,10 @@ return (
       <p>Enter the amount and instantly view the converted value using real-time exchange rates.</p>
     </div>
 
-  </div>
+    </div>
 
-</div>
+    </div>
+</PageWrapper>
 );
 }
 
