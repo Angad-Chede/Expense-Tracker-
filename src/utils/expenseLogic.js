@@ -1,30 +1,24 @@
-// GET EXPENSES
 export function getExpenses() {
   return JSON.parse(localStorage.getItem("expenses")) || [];
 }
 
-// SAVE EXPENSES
 export function saveExpenses(expenses) {
   localStorage.setItem("expenses", JSON.stringify(expenses));
 }
 
-// GET BALANCE
 export function getBalance() {
   return Number(localStorage.getItem("balance")) || 0;
 }
 
-// SAVE BALANCE
 export function saveBalance(balance) {
   localStorage.setItem("balance", balance);
 }
 
-// CALCULATE CURRENT BALANCE
 export function calculateCurrentBalance(expenses, balance) {
   const spent = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
   return balance - spent;
 }
 
-// ADD EXPENSE
 export function addExpense(expenses, name, amount) {
   const now = new Date();
 
@@ -42,7 +36,6 @@ export function addExpense(expenses, name, amount) {
   return updated;
 }
 
-// GROUP EXPENSES BY DATE
 export function groupExpensesByDate(expenses) {
   const grouped = {};
 
