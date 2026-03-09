@@ -5,7 +5,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loader from "./loader";
 import PageWrapper from "./PageWrapper";
-import { convertCurrency } from "../utils/currencyAPI";
 
 import {
   getExpenses,
@@ -37,11 +36,15 @@ function Dashboard() {
     setBalance(getBalance());
   }, []);
 
-  const handleAddExpense = async (e) => {
+  const handleAddExpense = (e) => {
     e.preventDefault();
-    const convertedAmount = await convertCurrency("USD", "INR", amount);
 
-    const updated = addExpense(expenses, name, convertedAmount);
+    if (!name || !amount) {
+      alert("Please enter expense name and amount");
+      return;
+    }
+
+    const updated = addExpense(expenses, name, Number(amount));
     setExpenses(updated);
     setName("");
     setAmount("");
@@ -117,7 +120,14 @@ if(loading){
           <li><Link to="/">Dashboard</Link></li>
           <li><Link to="/">Expenses</Link></li>
           <li><Link to="/">Reports</Link></li>
-          <li><Link to="/currency">Currency-Exchanger</Link></li>
+          <li><Link to="/currency" onClick={(e) => {e.preventDefault(); 
+            setLoading(true);
+            
+            setTimeout(() => { 
+              navigate("/currency")
+            }, 900)}}>
+              Currency-Exchanger
+            </Link></li>
         </ul>
         
         <div className="nav-right">
