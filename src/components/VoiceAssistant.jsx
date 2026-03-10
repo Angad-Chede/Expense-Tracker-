@@ -1,31 +1,116 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 function VoiceAssistant() {
-
   const [text, setText] = useState("");
+  const [isListening, setIsListening] = useState(false);
+  const [isSupported, setIsSupported] = useState(true);
+  const [error, setError] = useState("");
+  const recognitionRef = useRef(null);
+
+  // Check browser support on mount
+  useEffect(() => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setIsSupported(false);
+    }
+
+    // Cleanup on unmount — stop any active recognition
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
 
   const startListening = () => {
+    setError("");
 
-    const recognition = new window.webkitSpeechRecognition();
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setIsSupported(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
     recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+    };
 
     recognition.onresult = (event) => {
       const speech = event.results[0][0].transcript;
       setText(speech);
     };
 
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      switch (event.error) {
+        case "not-allowed":
+          setError("Microphone access denied. Please allow microphone permission.");
+          break;
+        case "no-speech":
+          setError("No speech detected. Please try again.");
+          break;
+        case "network":
+          setError("Network error occurred. Please check your connection.");
+          break;
+        case "aborted":
+          setError("Speech recognition was aborted.");
+          break;
+        default:
+          setError(`Error: ${event.error}`);
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      recognitionRef.current = null;
+    };
+
+    recognitionRef.current = recognition;
     recognition.start();
   };
 
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+  };
+
+  // Browser does not support Speech Recognition at all
+  if (!isSupported) {
+    return (
+      <div className="voice-box">
+        <p>
+          ⚠️ Speech Recognition is not supported in this browser. Please use
+          Chrome, Edge, or Safari.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="voice-box">
-
-      <button onClick={startListening}>
-        Speak
+      <button
+        onClick={isListening ? stopListening : startListening}
+        style={{
+          backgroundColor: isListening ? "#e74c3c" : "",
+        }}
+      >
+        {isListening ? "Stop" : "Speak"}
       </button>
 
-      <p>Recognized Text: {text}</p>
-
+      {isListening && <p>🎙️ Listening...</p>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {text && <p>Recognized Text: {text}</p>}
     </div>
   );
 }
