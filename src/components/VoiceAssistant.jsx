@@ -48,6 +48,9 @@ function VoiceAssistant() {
     recognition.onresult = (event) => {
       const speech = event.results[0][0].transcript;
       setText(speech);
+
+      processCommand(speech);
+
     };
 
     recognition.onerror = (event) => {
@@ -96,6 +99,23 @@ function VoiceAssistant() {
       </div>
     );
   }
+
+  const processCommand = (speech) => {
+
+    if (speech.includes("add expense")) {
+      handleAddExpense(speech);
+    }
+
+    else if (speech.includes("show balance")) {
+      handleShowBalance();
+    }
+
+    else if (speech.includes("delete last expense")) {
+      handleDeleteLastExpense();
+    }
+
+  };
+
 
   return (
     <div className="voice-box">
