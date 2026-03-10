@@ -116,6 +116,32 @@ function VoiceAssistant() {
 
   };
 
+  // add expenses for voice
+  
+  const handleAddExpense = (speech) => {
+
+    const words = speech.split(" ");
+
+    const amount = words.find(word => !isNaN(word));
+
+    const category = words[words.length - 1];
+
+    if (!amount) {
+      alert("Couldn't detect amount");
+      return;
+    }
+
+    addExpense({
+      amount: Number(amount),
+      category: category,
+      date: new Date().toISOString()
+    });
+
+    alert(`Expense added: ₹${amount} for ${category}`);
+
+  };
+
+
 
   return (
     <div className="voice-box">
