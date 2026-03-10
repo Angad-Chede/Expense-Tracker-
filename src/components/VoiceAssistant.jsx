@@ -117,7 +117,7 @@ function VoiceAssistant() {
   };
 
   // add expenses for voice
-  
+
   const handleAddExpense = (speech) => {
 
     const words = speech.split(" ");
@@ -141,10 +141,16 @@ function VoiceAssistant() {
 
   };
 
+  // show balance for voice
+
+  const handleShowBalance = () => {
+    const balance = calculateCurrentBalance();
+    alert(`Your current balance is ₹${balance}`);
+  };
 
 
   return (
-    <div className="voice-box">
+    <div className="voice -box">
       <button
         onClick={isListening ? stopListening : startListening}
         style={{
