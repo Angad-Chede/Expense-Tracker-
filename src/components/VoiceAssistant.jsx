@@ -13,9 +13,32 @@ function VoiceAssistant({ onExpenseChanged }) {
   const [isSupported, setIsSupported] = useState(true);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [manualCommand, setManualCommand] = useState("");
+
   const recognitionRef = useRef(null);
 
-  // Check browser support on mount
+  // ── Speak text aloud (TTS) ──────────────────────────────────
+  const speakMessage = useCallback((message) => {
+    if (!window.speechSynthesis) return;
+
+    // Strip emojis so TTS doesn't try to describe them
+    const clean = message.replace(
+      /[\u{1F600}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu,
+      ""
+    ).trim();
+
+    if (!clean) return;
+
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.lang = "en-US";
+    utterance.rate = 1;
+    utterance.pitch = 1;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  // ── Browser support check + cleanup ─────────────────────────
   useEffect(() => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -24,88 +47,124 @@ function VoiceAssistant({ onExpenseChanged }) {
       setIsSupported(false);
     }
 
-    // Cleanup on unmount — stop any active recognition
     return () => {
       if (recognitionRef.current) {
         recognitionRef.current.abort();
         recognitionRef.current = null;
       }
+
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
-  // ── Command handlers ──────────────────────────────────────────────
-
+  // ── Add Expense ─────────────────────────────────────────────
   const handleAddExpense = useCallback(
     (speech) => {
-      // Try to pull a number and a name from the spoken text
-      // Example: "add expense 500 food" or "add expense groceries 200"
-      const words = speech.toLowerCase().replace("add expense", "").trim().split(/\s+/);
+      // Example:
+      // "add expense 500 food"
+      // "add expense groceries 200"
 
-      const amountWord = words.find((w) => !isNaN(w) && w !== "");
-      const nameWords = words.filter((w) => isNaN(w) || w === "");
+      const cleanedSpeech = speech.toLowerCase().replace(/^add expense\s*/, "");
+      const words = cleanedSpeech.trim().split(/\s+/);
+
+      // Find numeric amount (supports decimals too)
+      const amountWord = words.find((w) => /^\d+(\.\d+)?$/.test(w));
+      const nameWords = words.filter((w) => !/^\d+(\.\d+)?$/.test(w));
 
       if (!amountWord) {
-        setFeedback("❌ Couldn't detect an amount. Try saying: \"add expense 500 food\"");
+        const msg = "Couldn't detect an amount. Try saying: add expense 500 food";
+        setFeedback(`❌ ${msg}`);
+        speakMessage(msg);
         return;
       }
 
       const name = nameWords.length > 0 ? nameWords.join(" ") : "Voice Expense";
+
       const expenses = getExpenses();
       const updated = addExpense(expenses, name, Number(amountWord));
 
-      setFeedback(`✅ Added ₹${amountWord} for "${name}"`);
+      const msg = `Added ${amountWord} rupees for ${name}`;
+      setFeedback(`✅ ${msg}`);
+      speakMessage(msg);
 
-      // Notify parent so the dashboard can refresh its data
-      if (onExpenseChanged) onExpenseChanged(updated);
+      if (onExpenseChanged) {
+        onExpenseChanged(updated);
+      }
     },
-    [onExpenseChanged]
+    [onExpenseChanged, speakMessage]
   );
 
+  // ── Show Balance ────────────────────────────────────────────
   const handleShowBalance = useCallback(() => {
     const expenses = getExpenses();
     const balance = getBalance();
     const current = calculateCurrentBalance(expenses, balance);
-    setFeedback(`💰 Your current balance is ₹${current}`);
-  }, []);
 
+    const msg = `Your current balance is ${current} rupees`;
+    setFeedback(`💰 ${msg}`);
+    speakMessage(msg);
+  }, [speakMessage]);
+
+  // ── Delete Last Expense ─────────────────────────────────────
   const handleDeleteLastExpense = useCallback(() => {
     const expenses = getExpenses();
 
     if (expenses.length === 0) {
-      setFeedback("⚠️ No expenses to delete.");
+      const msg = "No expenses to delete";
+      setFeedback(`⚠️ ${msg}`);
+      speakMessage(msg);
       return;
     }
 
     const lastIndex = expenses.length - 1;
     const last = expenses[lastIndex];
+
     const updated = deleteExpense(expenses, lastIndex);
 
-    setFeedback(`🗑️ Deleted last expense: ₹${last.amount} (${last.name})`);
+    const msg = `Deleted last expense of ${last.amount} rupees for ${last.name}`;
+    setFeedback(`🗑️ ${msg}`);
+    speakMessage(msg);
 
-    if (onExpenseChanged) onExpenseChanged(updated);
-  }, [onExpenseChanged]);
+    if (onExpenseChanged) {
+      onExpenseChanged(updated);
+    }
+  }, [onExpenseChanged, speakMessage]);
 
-  // ── Command router ────────────────────────────────────────────────
+  // ── Help ────────────────────────────────────────────────────
+  const handleHelp = useCallback(() => {
+    const msg =
+      "Available commands: add expense (amount) (name), show balance, delete last expense, or help.";
+    setFeedback(`ℹ️ ${msg}`);
+    speakMessage(msg);
+  }, [speakMessage]);
 
+  // ── Command Router ──────────────────────────────────────────
   const processCommand = useCallback(
     (speech) => {
-      const lower = speech.toLowerCase();
+      const lower = speech.toLowerCase().trim();
 
-      if (lower.includes("add expense")) {
+      setText(speech);
+
+      if (lower.startsWith("add expense")) {
         handleAddExpense(speech);
       } else if (lower.includes("show balance")) {
         handleShowBalance();
       } else if (lower.includes("delete last expense")) {
         handleDeleteLastExpense();
+      } else if (lower.includes("help") || lower.includes("what can you do")) {
+        handleHelp();
       } else {
-        setFeedback(`🤔 Unrecognised command: "${speech}". Try "add expense 500 food", "show balance", or "delete last expense".`);
+        const msg = 'Unrecognized command. Say "help" to see available commands.';
+        setFeedback(`🤔 ${msg}`);
+        speakMessage(msg);
       }
     },
-    [handleAddExpense, handleShowBalance, handleDeleteLastExpense]
+    [handleAddExpense, handleShowBalance, handleDeleteLastExpense, handleHelp, speakMessage]
   );
 
-  // ── Speech recognition lifecycle ─────────────────────────────────
-
+  // ── Start Listening ─────────────────────────────────────────
   const startListening = () => {
     setError("");
     setFeedback("");
@@ -119,6 +178,7 @@ function VoiceAssistant({ onExpenseChanged }) {
     }
 
     const recognition = new SpeechRecognition();
+
     recognition.lang = "en-US";
     recognition.interimResults = false;
     recognition.continuous = false;
@@ -129,27 +189,30 @@ function VoiceAssistant({ onExpenseChanged }) {
 
     recognition.onresult = (event) => {
       const speech = event.results[0][0].transcript;
-      setText(speech);
       processCommand(speech);
     };
 
     recognition.onerror = (event) => {
       setIsListening(false);
+
       switch (event.error) {
         case "not-allowed":
           setError("Microphone access denied. Please allow microphone permission.");
+          speakMessage("Microphone access denied.");
           break;
         case "no-speech":
           setError("No speech detected. Please try again.");
+          speakMessage("No speech detected. Please try again.");
           break;
         case "network":
           setError("Network error occurred. Please check your connection.");
+          speakMessage("Network error occurred.");
           break;
         case "aborted":
-          // Intentional abort — no need to alarm the user
           break;
         default:
           setError(`Error: ${event.error}`);
+          speakMessage("An error occurred.");
       }
     };
 
@@ -162,25 +225,47 @@ function VoiceAssistant({ onExpenseChanged }) {
     recognition.start();
   };
 
+  // ── Stop Listening ──────────────────────────────────────────
   const stopListening = () => {
     if (recognitionRef.current) {
       recognitionRef.current.stop();
     }
   };
 
-  // ── Render ────────────────────────────────────────────────────────
+  // ── Manual Command ──────────────────────────────────────────
+  const runManualCommand = () => {
+    if (!manualCommand.trim()) {
+      const msg = "Please enter a command first";
+      setFeedback(`⚠️ ${msg}`);
+      speakMessage(msg);
+      return;
+    }
 
+    setError("");
+    setFeedback("");
+    processCommand(manualCommand.trim());
+    setManualCommand("");
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      runManualCommand();
+    }
+  };
+
+  // ── Browser Not Supported ───────────────────────────────────
   if (!isSupported) {
     return (
       <div className="voice-box">
         <p>
-          ⚠️ Speech Recognition is not supported in this browser. Please use
-          Chrome, Edge, or Safari.
+          ⚠️ Speech Recognition is not supported in this browser.
+          Please use Chrome, Edge, or Safari.
         </p>
       </div>
     );
   }
 
+  // ── UI ──────────────────────────────────────────────────────
   return (
     <div className="voice-box">
       <button
@@ -191,10 +276,33 @@ function VoiceAssistant({ onExpenseChanged }) {
         {isListening ? "⏹ Stop" : "🎤 Speak"}
       </button>
 
-      {isListening && <p className="voice-status">🎙️ Listening…</p>}
-      {error && <p className="voice-error" style={{ color: "red" }}>{error}</p>}
+      {isListening && <p className="voice-status">🎙️ Listening...</p>}
+
+      <div className="manual-command-box">
+        <input
+          type="text"
+          placeholder='Try: add expense 500 food'
+          value={manualCommand}
+          onChange={(e) => setManualCommand(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className="manual-command-input"
+          aria-label="Type a voice command"
+        />
+        <button
+          onClick={runManualCommand}
+          className="manual-command-btn"
+        >
+          Run
+        </button>
+      </div>
+
+      {error && <p className="voice-error">{error}</p>}
       {feedback && <p className="voice-feedback">{feedback}</p>}
-      {text && <p className="voice-text">Recognized: <em>{text}</em></p>}
+      {text && (
+        <p className="voice-text">
+          Recognized: <em>{text}</em>
+        </p>
+      )}
     </div>
   );
 }
