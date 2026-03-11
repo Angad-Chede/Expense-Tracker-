@@ -945,3 +945,51 @@ p {
 .manual-command-btn:active {
   transform: scale(0.97);
 }
+
+/*Responsive Design*/
+
+@media (max-width: 768px) {
+  .converter-wrapper {
+    padding: 40px 20px;
+  }
+
+  .converter-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 20px;
+  }
+
+  .converter-row {
+    flex-wrap: wrap;
+  }
+
+  .converter-input {
+    width: 100%;
+  }
+
+  .currency-info-section {
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    padding: 0 20px 60px;
+  }
+
+  .currency-info-card {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .manual-command-box {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .manual-command-input {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .voice-box {
+    margin: 20px 10px;
+  }
+}
