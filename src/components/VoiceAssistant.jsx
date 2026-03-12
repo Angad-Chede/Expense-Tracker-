@@ -5,6 +5,7 @@ import {
   addExpense,
   deleteExpense,
   calculateCurrentBalance,
+  saveBalance,
 } from "../utils/expenseLogic";
 
 function VoiceAssistant({ onExpenseChanged }) {
@@ -96,6 +97,48 @@ function VoiceAssistant({ onExpenseChanged }) {
     [onExpenseChanged, speakMessage]
   );
 
+  // ── Set / Add Balance ───────────────────────────────────────
+const handleBalanceCommand = useCallback(
+  (speech) => {
+    const lower = speech.toLowerCase().trim();
+
+    // Supports:
+    // "set balance 10000"
+    // "update balance 5000"
+    // "add balance 2000"
+
+    const amountMatch = lower.match(/\d+(\.\d+)?/);
+
+    if (!amountMatch) {
+      const msg = "Couldn't detect balance amount. Try saying: set balance 10000";
+      setFeedback(`❌ ${msg}`);
+      speakMessage(msg);
+      return;
+    }
+
+    const amount = Number(amountMatch[0]);
+    let newBalance = amount;
+
+    if (lower.startsWith("add balance")) {
+      newBalance = Number(getBalance()) + amount;
+    }
+
+    saveBalance(newBalance);
+
+    const msg = lower.startsWith("add balance")
+      ? `Added ${amount} rupees to balance. New balance is ${newBalance} rupees`
+      : `Balance updated to ${newBalance} rupees`;
+
+    setFeedback(`💳 ${msg}`);
+    speakMessage(msg);
+
+    if (onExpenseChanged) {
+      onExpenseChanged(getExpenses());
+    }
+  },
+  [onExpenseChanged, speakMessage]
+);
+
   // ── Show Balance ────────────────────────────────────────────
   const handleShowBalance = useCallback(() => {
     const expenses = getExpenses();
@@ -161,7 +204,7 @@ function VoiceAssistant({ onExpenseChanged }) {
         speakMessage(msg);
       }
     },
-    [handleAddExpense, handleShowBalance, handleDeleteLastExpense, handleHelp, speakMessage]
+    [handleAddExpense, handleBalanceCommand, handleShowBalance, handleDeleteLastExpense, handleHelp, speakMessage]
   );
 
   // ── Start Listening ─────────────────────────────────────────
