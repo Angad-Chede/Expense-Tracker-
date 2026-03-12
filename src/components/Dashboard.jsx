@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import Chart from "react-apexcharts";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Loader from "./Loader";
 import PageWrapper from "./PageWrapper";
 import VoiceAssistant from "./VoiceAssistant";
@@ -27,6 +27,7 @@ function Dashboard() {
 
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("day");
 
   useEffect(() => {
     setExpenses(getExpenses());
@@ -76,11 +77,42 @@ function Dashboard() {
     }, 1200);
   };
 
+  // ── Group expenses by active tab ──────────────────────────
+  const filteredChartData = useMemo(() => {
+    const grouped = {};
+
+    expenses.forEach((e) => {
+      let key;
+      if (activeTab === "day") {
+        key = e.date; // "2026-03-12"
+      } else if (activeTab === "month") {
+        key = e.date?.slice(0, 7); // "2026-03"
+      } else {
+        key = e.date?.slice(0, 4); // "2026"
+      }
+
+      if (!key) return;
+      grouped[key] = (grouped[key] || 0) + Number(e.amount);
+    });
+
+    const sortedKeys = Object.keys(grouped).sort();
+
+    return {
+      labels: sortedKeys,
+      values: sortedKeys.map((k) => grouped[k]),
+    };
+  }, [expenses, activeTab]);
+
+  const totalSpent = useMemo(
+    () => expenses.reduce((sum, e) => sum + Number(e.amount), 0),
+    [expenses]
+  );
+
   const chartData = {
     series: [
       {
         name: "Expenses",
-        data: expenses.map((e) => Number(e.amount)),
+        data: filteredChartData.values,
       },
     ],
     options: {
@@ -94,7 +126,22 @@ function Dashboard() {
         width: 4,
       },
       xaxis: {
-        categories: expenses.map((e) => e.date),
+        categories: filteredChartData.labels,
+        labels: {
+          style: { colors: "#ccc" },
+        },
+      },
+      yaxis: {
+        labels: {
+          style: { colors: "#ccc" },
+          formatter: (val) => `₹${val}`,
+        },
+      },
+      tooltip: {
+        theme: "dark",
+        y: {
+          formatter: (val) => `₹${val}`,
+        },
       },
       grid: {
         borderColor: "rgba(255,255,255,0.2)",
@@ -120,8 +167,28 @@ function Dashboard() {
 
           <ul className="nav-links">
             <li><Link to="/">Dashboard</Link></li>
-            <li><Link to="/">Expenses</Link></li>
-            <li><Link to="/">Reports</Link></li>
+            <li>
+              <a
+                href="#expense-section"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("expense-section")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                Expenses
+              </a>
+            </li>
+            <li>
+              <a
+                href="#analytics-section"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("analytics-section")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                Reports
+              </a>
+            </li>
             <li>
               <Link
                 to="/currency"
@@ -176,6 +243,13 @@ function Dashboard() {
                 </p>
               </div>
 
+              <div className="card balance">
+                <h3>Total Spent</h3>
+                <p className="amount" style={{ color: "#ff6b6b" }}>
+                  ₹ {totalSpent}
+                </p>
+              </div>
+
               <div className="actions">
                 <div
                   className="card action"
@@ -193,7 +267,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="right-side">
+            <div className="right-side" id="expense-section">
               <div className="card">
                 <h3>Recent Expenses</h3>
 
@@ -221,24 +295,36 @@ function Dashboard() {
             </div>
           </div>
 
-          <div className="analytics">
+          <div className="analytics" id="analytics-section">
             <div className="analytics-section">
               <div className="analytics-header">
                 <h2>Expense Analytics</h2>
 
                 <div className="graph-tabs">
-                  <button>Day</button>
-                  <button>Month</button>
-                  <button>Year</button>
+                  {["day", "month", "year"].map((tab) => (
+                    <button
+                      key={tab}
+                      className={activeTab === tab ? "active" : ""}
+                      onClick={() => setActiveTab(tab)}
+                    >
+                      {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <Chart
-                options={chartData.options}
-                series={chartData.series}
-                type="line"
-                height={350}
-              />
+              {filteredChartData.values.length > 0 ? (
+                <Chart
+                  options={chartData.options}
+                  series={chartData.series}
+                  type="line"
+                  height={350}
+                />
+              ) : (
+                <p style={{ textAlign: "center", color: "#aaa", padding: "2rem" }}>
+                  No expense data to display. Add some expenses first!
+                </p>
+              )}
             </div>
           </div>
 
