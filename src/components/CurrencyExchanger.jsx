@@ -2,26 +2,37 @@ import { useState } from "react";
 import { convertCurrency } from "../utils/currencyAPI";
 import PageWrapper from "./PageWrapper";
 
+const currencySymbols = {
+  USD: "$", INR: "₹", EUR: "€", GBP: "£", JPY: "¥",
+  AUD: "A$", CAD: "C$", CHF: "CHF", CNY: "¥", SGD: "S$",
+};
+
+const currencyList = Object.keys(currencySymbols);
+
 function CurrencyExchanger() {
 
   const [amount, setAmount] = useState("");
   const [from, setFrom] = useState("USD");
   const [to, setTo] = useState("INR");
   const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
 
   const handleConvert = async () => {
+    if (!amount) {
+      alert("Enter amount");
+      return;
+    }
 
-  if(!amount){
-    alert("Enter amount");
-    return;
-  }
+    setError("");
+    const converted = await convertCurrency(from, to, Number(amount));
 
-  const converted = await convertCurrency(from, to, Number(amount));
+    if (converted === null) {
+      setError("Conversion failed. Please check your connection and try again.");
+      setResult(null);
+      return;
+    }
 
-  console.log("Converted:", converted); // debug
-
-  setResult(converted);
-
+    setResult(converted);
   };
 return (
 <PageWrapper>
@@ -47,9 +58,9 @@ return (
                     value={from}
                     onChange={(e)=>setFrom(e.target.value)}
                 >
-                    <option>USD</option>
-                    <option>INR</option>
-                    <option>EUR</option>
+                    {currencyList.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
                 </select>
 
                 →
@@ -59,9 +70,9 @@ return (
                     value={to}
                     onChange={(e)=>setTo(e.target.value)}
                 >
-                    <option>INR</option>
-                    <option>USD</option>
-                    <option>EUR</option>
+                    {currencyList.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
                 </select>
 
                 <button className="converter-btn" onClick={handleConvert}>
@@ -70,11 +81,17 @@ return (
 
             </div>
 
-            {result !== null && (
-                <div className="converter-result">
-                    Result: ₹ {result.toFixed(2)}
+            {error && (
+                <div className="converter-result" style={{ color: "#ef4444" }}>
+                    {error}
                 </div>
-          )}
+            )}
+
+            {result !== null && !error && (
+                <div className="converter-result">
+                    Result: {currencySymbols[to] || ""} {result.toFixed(2)} {to}
+                </div>
+            )}
 
     </div>
 
