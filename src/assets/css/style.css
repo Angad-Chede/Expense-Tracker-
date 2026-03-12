@@ -497,6 +497,13 @@ p {
   box-shadow: 0 4px 14px rgba(34, 211, 238, 0.35);
 }
 
+.graph-tabs button.active {
+  background: #22d3ee;
+  color: #020617;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(34, 211, 238, 0.35);
+}
+
 .chart-container {
   height: 380px;
   padding: 20px;
