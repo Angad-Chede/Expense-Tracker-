@@ -7,6 +7,7 @@ import {
   calculateCurrentBalance,
   saveBalance,
 } from "../utils/expenseLogic";
+import { parseWithGemini } from "../utils/geminiHelper";
 
 function VoiceAssistant({ onExpenseChanged }) {
   const [text, setText] = useState("");
@@ -15,6 +16,7 @@ function VoiceAssistant({ onExpenseChanged }) {
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [manualCommand, setManualCommand] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const recognitionRef = useRef(null);
 
@@ -185,12 +187,84 @@ function VoiceAssistant({ onExpenseChanged }) {
     speakMessage(msg);
   }, [speakMessage]);
 
-  // ── Command Router ──────────────────────────────────────────
-  const processCommand = useCallback(
+  // ── Gemini-powered intent handler ───────────────────────────
+  const handleGeminiIntent = useCallback(
+    (parsed) => {
+      const { intent, params } = parsed;
+
+      switch (intent) {
+        case "add_expense": {
+          const name = params.name || "Voice Expense";
+          const amount = Number(params.amount);
+          if (!amount || amount <= 0) {
+            const msg = "Couldn't detect a valid amount. Try again.";
+            setFeedback(`❌ ${msg}`);
+            speakMessage(msg);
+            return;
+          }
+          const expenses = getExpenses();
+          const updated = addExpense(expenses, name, amount);
+          const msg = `Added ${amount} rupees for ${name}`;
+          setFeedback(`✅ ${msg}`);
+          speakMessage(msg);
+          if (onExpenseChanged) onExpenseChanged(updated);
+          break;
+        }
+        case "set_balance": {
+          const amount = Number(params.amount);
+          if (!amount || amount <= 0) {
+            const msg = "Couldn't detect a valid balance amount.";
+            setFeedback(`❌ ${msg}`);
+            speakMessage(msg);
+            return;
+          }
+          saveBalance(amount);
+          const msg2 = `Balance set to ${amount} rupees`;
+          setFeedback(`💳 ${msg2}`);
+          speakMessage(msg2);
+          if (onExpenseChanged) onExpenseChanged(getExpenses());
+          break;
+        }
+        case "top_up_balance": {
+          const amount = Number(params.amount);
+          if (!amount || amount <= 0) {
+            const msg = "Couldn't detect a valid amount to top up.";
+            setFeedback(`❌ ${msg}`);
+            speakMessage(msg);
+            return;
+          }
+          const oldBal = Number(getBalance());
+          const newBal = oldBal + amount;
+          saveBalance(newBal);
+          const msg3 = `Topped up ${amount} rupees. Balance: ${oldBal} → ${newBal} rupees`;
+          setFeedback(`💳 ${msg3}`);
+          speakMessage(msg3);
+          if (onExpenseChanged) onExpenseChanged(getExpenses());
+          break;
+        }
+        case "show_balance":
+          handleShowBalance();
+          break;
+        case "delete_last":
+          handleDeleteLastExpense();
+          break;
+        case "help":
+          handleHelp();
+          break;
+        default: {
+          const msg = 'Unrecognized command. Say "help" to see available commands.';
+          setFeedback(`🤔 ${msg}`);
+          speakMessage(msg);
+        }
+      }
+    },
+    [onExpenseChanged, speakMessage, handleShowBalance, handleDeleteLastExpense, handleHelp]
+  );
+
+  // ── Keyword fallback (used when Gemini is unavailable) ──────
+  const keywordFallback = useCallback(
     (speech) => {
       const lower = speech.toLowerCase().trim();
-
-      setText(speech);
 
       if (lower.startsWith("add expense")) {
         handleAddExpense(speech);
@@ -214,6 +288,31 @@ function VoiceAssistant({ onExpenseChanged }) {
       }
     },
     [handleAddExpense, handleBalanceCommand, handleShowBalance, handleDeleteLastExpense, handleHelp, speakMessage]
+  );
+
+  // ── Command Router (Gemini → keyword fallback) ─────────────
+  const processCommand = useCallback(
+    async (speech) => {
+      setText(speech);
+      setIsProcessing(true);
+      setFeedback("🧠 AI is thinking...");
+
+      try {
+        const parsed = await parseWithGemini(speech);
+
+        if (parsed) {
+          handleGeminiIntent(parsed);
+        } else {
+          // Gemini failed — fall back to keywords
+          keywordFallback(speech);
+        }
+      } catch {
+        keywordFallback(speech);
+      } finally {
+        setIsProcessing(false);
+      }
+    },
+    [handleGeminiIntent, keywordFallback]
   );
 
   // ── Start Listening ─────────────────────────────────────────
@@ -324,27 +423,31 @@ function VoiceAssistant({ onExpenseChanged }) {
         onClick={isListening ? stopListening : startListening}
         className={isListening ? "voice-btn listening" : "voice-btn"}
         aria-label={isListening ? "Stop voice recognition" : "Start voice recognition"}
+        disabled={isProcessing}
       >
-        {isListening ? "⏹ Stop" : "🎤 Speak"}
+        {isProcessing ? "🧠 Thinking..." : isListening ? "⏹ Stop" : "🎤 Speak"}
       </button>
 
       {isListening && <p className="voice-status">🎙️ Listening...</p>}
+      {isProcessing && <p className="voice-status processing">🧠 AI is processing your command...</p>}
 
       <div className="manual-command-box">
         <input
           type="text"
-          placeholder='Try: add expense 500 food'
+          placeholder='Try: "I spent 500 on groceries"'
           value={manualCommand}
           onChange={(e) => setManualCommand(e.target.value)}
           onKeyDown={handleKeyDown}
           className="manual-command-input"
           aria-label="Type a voice command"
+          disabled={isProcessing}
         />
         <button
           onClick={runManualCommand}
           className="manual-command-btn"
+          disabled={isProcessing}
         >
-          Run
+          {isProcessing ? "..." : "Run"}
         </button>
       </div>
 
