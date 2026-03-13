@@ -593,6 +593,35 @@ p {
   text-shadow: 0 0 10px rgba(34, 211, 238, 0.4);
 }
 
+.auth-error {
+  color: #ef4444;
+  font-size: 14px;
+  margin-bottom: 16px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.user-greeting {
+  color: #22d3ee;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.logout-btn {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #f87171 !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  box-shadow: none !important;
+}
+
+.logout-btn:hover {
+  background: #ef4444 !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35) !important;
+}
+
 /* ── Loader ──────────────────────────────────────── */
 
 .loader {
