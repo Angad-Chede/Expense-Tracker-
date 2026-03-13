@@ -29,10 +29,21 @@ function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("day");
 
+  const [loggedInUser, setLoggedInUser] = useState(() => {
+    const saved = localStorage.getItem("loggedInUser");
+    return saved ? JSON.parse(saved) : null;
+  });
+
   useEffect(() => {
     setExpenses(getExpenses());
     setBalance(getBalance());
   }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("loggedInUser");
+    setLoggedInUser(null);
+    navigate("/login");
+  };
 
   const handleAddExpense = (e) => {
     e.preventDefault();
@@ -207,19 +218,29 @@ function Dashboard() {
           </ul>
 
           <div className="nav-right">
-            <button
-              className="login-link"
-              onClick={() => goToPage("/login")}
-            >
-              Login
-            </button>
-
-            <button
-              className="nav-btn"
-              onClick={() => goToPage("/signup")}
-            >
-              SIGN-UP
-            </button>
+            {loggedInUser ? (
+              <>
+                <span className="user-greeting">Hi, {loggedInUser.name}</span>
+                <button className="nav-btn logout-btn" onClick={handleLogout}>
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="login-link"
+                  onClick={() => goToPage("/login")}
+                >
+                  Login
+                </button>
+                <button
+                  className="nav-btn"
+                  onClick={() => goToPage("/signup")}
+                >
+                  SIGN-UP
+                </button>
+              </>
+            )}
           </div>
         </nav>
 
