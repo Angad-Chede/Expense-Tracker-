@@ -882,6 +882,28 @@ p {
   animation: fadeInUp 0.3s ease;
 }
 
+.voice-status.processing {
+  color: #22d3ee;
+  animation: fadeInUp 0.3s ease, pulseGlow 1.5s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.voice-btn:disabled,
+.manual-command-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.manual-command-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
