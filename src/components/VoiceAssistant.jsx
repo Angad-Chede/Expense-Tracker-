@@ -102,10 +102,10 @@ function VoiceAssistant({ onExpenseChanged }) {
     (speech) => {
       const lower = speech.toLowerCase().trim();
 
-      // Supports:
-      // "set balance 10000"
-      // "update balance 5000"
-      // "add balance 2000"
+      // "set balance 10000"   → sets balance to 10000
+      // "add balance 5000"    → sets balance to 5000
+      // "update balance 5000" → sets balance to 5000
+      // "top up balance 2000" → adds 2000 to existing balance
 
       const amountMatch = lower.match(/\d+(\.\d+)?/);
 
@@ -117,17 +117,19 @@ function VoiceAssistant({ onExpenseChanged }) {
       }
 
       const amount = Number(amountMatch[0]);
-      let newBalance = amount;
+      const oldBalance = Number(getBalance());
+      let newBalance;
+      let msg;
 
-      if (lower.startsWith("add balance")) {
-        newBalance = Number(getBalance()) + amount;
+      if (lower.startsWith("top up")) {
+        newBalance = oldBalance + amount;
+        msg = `Topped up ${amount} rupees. Balance changed from ${oldBalance} to ${newBalance} rupees`;
+      } else {
+        newBalance = amount;
+        msg = `Balance set to ${newBalance} rupees`;
       }
 
       saveBalance(newBalance);
-
-      const msg = lower.startsWith("add balance")
-        ? `Added ${amount} rupees to balance. New balance is ${newBalance} rupees`
-        : `Balance updated to ${newBalance} rupees`;
 
       setFeedback(`💳 ${msg}`);
       speakMessage(msg);
@@ -178,7 +180,7 @@ function VoiceAssistant({ onExpenseChanged }) {
   // ── Help ────────────────────────────────────────────────────
   const handleHelp = useCallback(() => {
     const msg =
-      "Available commands: add expense (amount) (name), set balance (amount), add balance (amount), show balance, delete last expense, or help.";
+      "Available commands: add expense (amount) (name), set balance (amount), top up balance (amount), show balance, delete last expense, or help.";
     setFeedback(`ℹ️ ${msg}`);
     speakMessage(msg);
   }, [speakMessage]);
@@ -193,6 +195,7 @@ function VoiceAssistant({ onExpenseChanged }) {
       if (lower.startsWith("add expense")) {
         handleAddExpense(speech);
       } else if (
+        lower.startsWith("top up") ||
         lower.startsWith("set balance") ||
         lower.startsWith("update balance") ||
         lower.startsWith("add balance")
