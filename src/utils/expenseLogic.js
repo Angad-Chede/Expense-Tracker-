@@ -11,7 +11,8 @@ export function getBalance() {
 }
 
 export function saveBalance(balance) {
-  localStorage.setItem("balance", balance);
+  const num = Number(balance);
+  localStorage.setItem("balance", isNaN(num) ? 0 : num);
 }
 
 export function calculateCurrentBalance(expenses, balance) {
