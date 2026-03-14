@@ -61,7 +61,13 @@ function Dashboard() {
   };
 
   const handleAddBalance = () => {
-    const newBalance = Number(balance) + Number(balanceInput);
+    if (!balanceInput || Number(balanceInput) <= 0) {
+      alert("Please enter a valid amount");
+      return;
+    }
+    // Always read fresh from localStorage to avoid stale state
+    const currentBalance = getBalance();
+    const newBalance = currentBalance + Number(balanceInput);
     saveBalance(newBalance);
     setBalance(newBalance);
     setBalanceInput("");
@@ -74,8 +80,9 @@ function Dashboard() {
   };
 
   // 🔥 Refresh dashboard when voice assistant changes data
-  const handleVoiceExpenseChanged = (updatedExpenses) => {
-    setExpenses(updatedExpenses);
+  const handleVoiceExpenseChanged = () => {
+    // Always re-read BOTH from localStorage to stay in sync
+    setExpenses(getExpenses());
     setBalance(getBalance());
   };
 
@@ -260,14 +267,14 @@ function Dashboard() {
               <div className="card balance">
                 <h3>Current Balance</h3>
                 <p className="amount">
-                  ₹ {calculateCurrentBalance(expenses, balance)}
+                  ₹ {calculateCurrentBalance(expenses, balance) || 0}
                 </p>
               </div>
 
               <div className="card balance">
                 <h3>Total Spent</h3>
                 <p className="amount" style={{ color: "#ff6b6b" }}>
-                  ₹ {totalSpent}
+                  ₹ {totalSpent || 0}
                 </p>
               </div>
 
