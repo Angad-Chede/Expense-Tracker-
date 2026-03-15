@@ -16,7 +16,10 @@ export function saveBalance(balance) {
 }
 
 export function calculateCurrentBalance(expenses, balance) {
-  const spent = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+  const spent = expenses.reduce((sum, e) => {
+  const amount = Number(e.amount);
+  return sum + (isNaN(amount) ? 0 : amount);
+}, 0);
   return balance - spent;
 }
 
