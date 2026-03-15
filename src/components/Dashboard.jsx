@@ -259,9 +259,6 @@ function Dashboard() {
             </p>
           </div>
 
-          {/* 🔥 Voice Assistant Added Here */}
-          <VoiceAssistant onExpenseChanged={handleVoiceExpenseChanged} />
-
           <div className="dashboard">
             <div className="left-side">
               <div className="card balance">
@@ -434,6 +431,10 @@ function Dashboard() {
             </div>
           </div>
         )}
+
+        {/* 🔥 Voice Assistant Added Here */}
+        <VoiceAssistant onExpenseChanged={handleVoiceExpenseChanged} />
+
       </>
     </PageWrapper>
   );
