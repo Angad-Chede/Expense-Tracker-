@@ -15,13 +15,13 @@ Possible intents and their required params:
    params: { "name": string, "amount": number }
    Examples: "I spent 500 on groceries", "bought coffee for 150", "add expense 200 food"
 
-2. "set_balance" — user wants to set their total balance to a specific amount
+2. "set_balance" — user wants to SET/OVERWRITE their total balance to a specific amount
    params: { "amount": number }
-   Examples: "set balance 10000", "my balance is 5000", "update balance to 8000", "add balance 3000"
+   Examples: "set balance 10000", "my balance is 5000", "update balance to 8000", "set my budget to 7000"
 
-3. "top_up_balance" — user wants to ADD money to their existing balance
+3. "top_up_balance" — user wants to ADD/INCREMENT money to their existing balance
    params: { "amount": number }
-   Examples: "top up 2000", "add 5000 to my balance", "got paid 30000", "received salary 50000", "top up balance 1000"
+   Examples: "add balance 3000", "add balance of 8000 rupees", "top up 2000", "add 5000 to my balance", "got paid 30000", "received salary 50000", "top up balance 1000"
 
 4. "show_balance" — user wants to see current balance
    params: {}
@@ -40,7 +40,10 @@ Possible intents and their required params:
 
 IMPORTANT RULES:
 - Return ONLY valid JSON, no markdown, no backticks, no explanation
-- The amount must always be a number, never a string
+- The amount must always be a plain number (integer or float), never a string
+- CRITICAL: Speech recognition often adds spaces between digits. "8 000" means 8000, "1 2 5 0" means 1250, "5 0 0" means 500. Always join spaced digits into one number.
+- Numbers with commas like "2,000" or "10,000" should be converted to plain numbers: 2000, 10000
+- Spoken numbers like "two thousand" or "five hundred" should be converted to digits: 2000, 500
 - If the user mentions a currency word like "rupees", "dollars", "rs", "rp", ignore it — just extract the number
 - For expense names, use clean short names like "food", "groceries", "coffee", "transport"
 - If you can't determine an amount when one is needed, set it to 0
@@ -49,7 +52,13 @@ Example input: "I spent three hundred on dinner"
 Example output: {"intent":"add_expense","params":{"name":"dinner","amount":300}}
 
 Example input: "salary came in 50000"
-Example output: {"intent":"top_up_balance","params":{"amount":50000}}`;
+Example output: {"intent":"top_up_balance","params":{"amount":50000}}
+
+Example input: "add balance of 8 000 rupees"
+Example output: {"intent":"set_balance","params":{"amount":8000}}
+
+Example input: "spent 1 2 5 0 on petrol"
+Example output: {"intent":"add_expense","params":{"name":"petrol","amount":1250}}`;
 
 export async function parseWithGemini(speechText) {
   try {
@@ -73,9 +82,16 @@ export async function parseWithGemini(speechText) {
       return { intent: "unknown", params: {} };
     }
 
+    // Sanitize amount: ensure it's a valid number
+    if (parsed.params.amount !== undefined) {
+      const amt = Number(String(parsed.params.amount).replace(/,/g, ""));
+      parsed.params.amount = isNaN(amt) ? 0 : amt;
+    }
+
     return parsed;
   } catch (error) {
     console.error("Gemini parsing failed:", error);
     return null; // null = fallback to keyword matching
   }
 }
+
