@@ -65,7 +65,7 @@ function Dashboard() {
       alert("Please enter a valid amount");
       return;
     }
-    // Always read fresh from localStorage to avoid stale state
+
     const currentBalance = getBalance();
     const newBalance = currentBalance + Number(balanceInput);
     saveBalance(newBalance);
@@ -79,9 +79,7 @@ function Dashboard() {
     setExpenses(updated);
   };
 
-  // 🔥 Refresh dashboard when voice assistant changes data
   const handleVoiceExpenseChanged = () => {
-    // Always re-read BOTH from localStorage to stay in sync
     setExpenses(getExpenses());
     setBalance(getBalance());
   };
@@ -95,6 +93,16 @@ function Dashboard() {
     }, 1200);
   };
 
+  // 🔥 NEW: smooth navigation for profile page
+  const goToProfile = () => {
+    setLoading(true);
+
+    setTimeout(() => {
+      setLoading(false);
+      navigate("/profile");
+    }, 700);
+  };
+
   // ── Group expenses by active tab ──────────────────────────
   const filteredChartData = useMemo(() => {
     const grouped = {};
@@ -102,11 +110,11 @@ function Dashboard() {
     expenses.forEach((e) => {
       let key;
       if (activeTab === "day") {
-        key = e.date; // "2026-03-12"
+        key = e.date;
       } else if (activeTab === "month") {
-        key = e.date?.slice(0, 7); // "2026-03"
+        key = e.date?.slice(0, 7);
       } else {
-        key = e.date?.slice(0, 4); // "2026"
+        key = e.date?.slice(0, 4);
       }
 
       if (!key) return;
@@ -184,29 +192,38 @@ function Dashboard() {
           </div>
 
           <ul className="nav-links">
-            <li><Link to="/">Dashboard</Link></li>
+            <li>
+              <Link to="/">Dashboard</Link>
+            </li>
+
             <li>
               <a
                 href="#expense-section"
                 onClick={(e) => {
                   e.preventDefault();
-                  document.getElementById("expense-section")?.scrollIntoView({ behavior: "smooth" });
+                  document
+                    .getElementById("expense-section")
+                    ?.scrollIntoView({ behavior: "smooth" });
                 }}
               >
                 Expenses
               </a>
             </li>
+
             <li>
               <a
                 href="#analytics-section"
                 onClick={(e) => {
                   e.preventDefault();
-                  document.getElementById("analytics-section")?.scrollIntoView({ behavior: "smooth" });
+                  document
+                    .getElementById("analytics-section")
+                    ?.scrollIntoView({ behavior: "smooth" });
                 }}
               >
                 Reports
               </a>
             </li>
+
             <li>
               <Link
                 to="/currency"
@@ -222,12 +239,33 @@ function Dashboard() {
                 Currency-Exchanger
               </Link>
             </li>
+
+            {/* ✅ UPDATED PROFILE LINK */}
+            <li>
+              <Link
+                to="/profile"
+                onClick={(e) => {
+                  e.preventDefault();
+                  goToProfile();
+                }}
+              >
+                Profile
+              </Link>
+            </li>
           </ul>
 
           <div className="nav-right">
             {loggedInUser ? (
               <>
-                <span className="user-greeting">Hi, {loggedInUser.name}</span>
+                {/* ✅ UPDATED: user name clickable -> profile */}
+                <button
+                  className="user-greeting profile-link-btn"
+                  onClick={goToProfile}
+                  title="Go to Profile"
+                >
+                  Hi, {loggedInUser.name}
+                </button>
+
                 <button className="nav-btn logout-btn" onClick={handleLogout}>
                   Logout
                 </button>
@@ -240,6 +278,7 @@ function Dashboard() {
                 >
                   Login
                 </button>
+
                 <button
                   className="nav-btn"
                   onClick={() => goToPage("/signup")}
@@ -346,7 +385,13 @@ function Dashboard() {
                   height={350}
                 />
               ) : (
-                <p style={{ textAlign: "center", color: "#aaa", padding: "2rem" }}>
+                <p
+                  style={{
+                    textAlign: "center",
+                    color: "#aaa",
+                    padding: "2rem",
+                  }}
+                >
                   No expense data to display. Add some expenses first!
                 </p>
               )}
@@ -359,8 +404,8 @@ function Dashboard() {
               budget effortlessly.
             </h3>
             <p>
-              Record expenses instantly. Analyze spending patterns.
-              Make smarter financial decisions.
+              Record expenses instantly. Analyze spending patterns. Make smarter
+              financial decisions.
             </p>
           </div>
         </div>
@@ -422,10 +467,7 @@ function Dashboard() {
                 onChange={(e) => setBalanceInput(e.target.value)}
               />
 
-              <button
-                className="btn-primary"
-                onClick={handleAddBalance}
-              >
+              <button className="btn-primary" onClick={handleAddBalance}>
                 Add Balance
               </button>
             </div>
@@ -434,7 +476,6 @@ function Dashboard() {
 
         {/* 🔥 Voice Assistant Added Here */}
         <VoiceAssistant onExpenseChanged={handleVoiceExpenseChanged} />
-
       </>
     </PageWrapper>
   );
