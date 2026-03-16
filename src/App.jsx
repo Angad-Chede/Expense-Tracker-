@@ -3,7 +3,7 @@ import Dashboard from "./components/Dashboard.jsx";
 import Login from "./components/login.jsx";
 import Signup from "./components/Signup.jsx";
 import CurrencyExchanger from "./components/CurrencyExchanger";
-
+import Profile from "./components/Profile";
 import "./assets/css/style.css";
 
 function App() {
@@ -18,6 +18,8 @@ function App() {
         <Route path="/signup" element={<Signup />} />
 
         <Route path="/currency" element={<CurrencyExchanger />} />
+
+        <Route path="/profile" element={<Profile />} />
 
       </Routes>
     </BrowserRouter>
