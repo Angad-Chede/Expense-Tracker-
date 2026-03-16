@@ -56,3 +56,20 @@ export function deleteExpense(expenses, index) {
   localStorage.setItem("expenses", JSON.stringify(updated));
   return updated;
 }
+
+export function getUserProfile() {
+  return (
+    JSON.parse(localStorage.getItem("userProfile")) || {
+      fullName: "",
+      email: "",
+      phone: "",
+      currency: "INR",
+      monthlyBudget: "",
+      bio: ""
+    }
+  );
+}
+
+export function saveUserProfile(profile) {
+  localStorage.setItem("userProfile", JSON.stringify(profile));
+}
