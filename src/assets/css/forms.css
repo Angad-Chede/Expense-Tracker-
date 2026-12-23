@@ -1,0 +1,289 @@
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog,
+.profile-page,
+.auth-box,
+.converter {
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid #ffffff0f;
+  border-radius: 27px;
+  width: min(470px, 94vw);
+  margin: auto;
+}
+dialog {
+  max-width: 94vw;
+  max-height: 92dvh;
+  box-shadow: 0 28px 100px #0006;
+  scrollbar-width: thin;
+}
+dialog[open] {
+  animation: enter 0.2s ease-out;
+}
+dialog::backdrop {
+  background: #08080aab;
+  backdrop-filter: blur(6px);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+}
+dialog.wide {
+  width: min(760px, 94vw);
+}
+.dialog-inner,
+.profile-page,
+.auth-box,
+.converter {
+  padding: clamp(20px, 3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.dialog-inner > h2 {
+  padding-right: 40px;
+  font-size: 23px;
+}
+.dialog-inner .close {
+  position: absolute;
+  top: 24px;
+  right: 22px;
+}
+.dialog-inner .rows,
+.groups {
+  margin: 0;
+  overflow-y: auto;
+  max-height: 44vh;
+  scrollbar-width: thin;
+}
+.dialog-inner .transaction {
+  min-height: 66px;
+}
+.tabs,
+.actions,
+.fields,
+.profile-actions,
+.examples,
+.sample {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tabs {
+  background: #1c1d1f;
+  padding: 4px;
+  border-radius: 24px;
+  gap: 3px;
+}
+.tabs button {
+  flex: 1;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 520;
+  color: var(--muted);
+  padding: 9px 4px;
+}
+.tabs button[aria-pressed="true"] {
+  background: #404144;
+  color: white;
+}
+.actions {
+  justify-content: flex-end;
+  gap: 18px;
+}
+.actions .primary {
+  flex: 1;
+}
+.danger {
+  color: #ffaca0;
+  background: #512e2b;
+}
+button.secondary {
+  background: var(--field);
+}
+.fields {
+  align-items: flex-end;
+}
+.fields label {
+  flex: 1;
+  min-width: 0;
+}
+form,
+.groups,
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+form label,
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #e3e3e4;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 0;
+}
+input,
+select,
+textarea,
+.searchbox {
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: var(--field);
+  font-size: 15px;
+  font-weight: 440;
+  color: white;
+  width: 100%;
+  min-width: 0;
+}
+input,
+select {
+  height: 47px;
+}
+textarea {
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #aaa;
+}
+.cloud,
+.searchbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.cloud input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--lime);
+}
+.searchbox input {
+  background: none;
+  padding: 0;
+  height: 24px;
+  outline: none;
+}
+.searchbox:focus-within {
+  box-shadow: 0 0 0 1px var(--lime);
+}
+.searchbox svg {
+  font-size: 20px;
+}
+.sample {
+  flex-wrap: wrap;
+}
+.sample strong {
+  margin-left: auto;
+}
+.settings {
+  gap: 0;
+}
+.settings > * {
+  justify-content: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.settings svg:last-child {
+  margin-left: auto;
+}
+.examples {
+  flex-wrap: wrap;
+}
+.examples button {
+  background: #37383a;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 18px;
+}
+.track {
+  height: 7px;
+  background: var(--field);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  border-radius: inherit;
+}
+.subpage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 780px;
+  margin: auto;
+  padding: 5vh 3vw;
+  min-height: 100dvh;
+}
+.back {
+  align-self: flex-start;
+  color: #e5e5e5;
+}
+.profile-page {
+  width: 100%;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.profile-header p {
+  margin-top: 6px;
+}
+.profile-success,
+.auth-switch a,
+output {
+  color: var(--lime);
+}
+.auth-error {
+  color: #ffac80;
+}
+.auth-box h2 {
+  font-size: 26px;
+}
+.auth-switch {
+  text-align: center;
+}
+output {
+  text-align: center;
+  font-size: 18px;
+}
+@media (max-width: 580px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+  .dialog-inner .close {
+    top: 16px;
+    right: 14px;
+  }
+  .dialog-inner {
+    gap: 16px;
+  }
+  .dialog-inner .panel-title {
+    flex-wrap: wrap;
+  }
+  .dialog-inner .primary {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .fields {
+    flex-wrap: wrap;
+  }
+  .fields label {
+    flex-basis: 132px;
+  }
+  .converter .fields label {
+    flex-basis: 85px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+}

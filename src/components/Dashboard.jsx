@@ -1,484 +1,303 @@
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Chart from "react-apexcharts";
-import { useState, useEffect, useMemo } from "react";
-import Loader from "./Loader";
-import PageWrapper from "./PageWrapper";
+import {
+  LuArrowLeftRight,
+  LuChartColumn,
+  LuChevronRight,
+  LuCoins,
+  LuLayoutGrid,
+  LuLogOut,
+  LuMic,
+  LuPlus,
+  LuSearch,
+  LuSettings,
+  LuUserRound,
+  LuWalletMinimal,
+  LuX,
+} from "react-icons/lu";
+import { getUserProfile, saveUserProfile } from "../utils/expenseLogic";
+import { dateKey, formatter, readLedger } from "../utils/planner";
+import { Overview, Calendar, Budget } from "./Insights";
+import { Transactions, History, EntryForm, Reports } from "./Transactions";
 import VoiceAssistant from "./VoiceAssistant";
 
-import {
-  getExpenses,
-  getBalance,
-  calculateCurrentBalance,
-  addExpense,
-  deleteExpense,
-  saveBalance,
-} from "../utils/expenseLogic";
-
-function Dashboard() {
-  const [expenses, setExpenses] = useState([]);
-  const [balance, setBalance] = useState(0);
-
-  const [showExpenseModal, setShowExpenseModal] = useState(false);
-  const [showBalanceModal, setShowBalanceModal] = useState(false);
-
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
-  const [balanceInput, setBalanceInput] = useState("");
-
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("day");
-
-  const [loggedInUser, setLoggedInUser] = useState(() => {
-    const saved = localStorage.getItem("loggedInUser");
-    return saved ? JSON.parse(saved) : null;
-  });
-
+function Dialog({ children, close, wide }) {
+  const ref = useRef(null);
   useEffect(() => {
-    setExpenses(getExpenses());
-    setBalance(getBalance());
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem("loggedInUser");
-    setLoggedInUser(null);
-    navigate("/login");
-  };
-
-  const handleAddExpense = (e) => {
-    e.preventDefault();
-
-    if (!name || !amount) {
-      alert("Please enter expense name and amount");
-      return;
-    }
-
-    const updated = addExpense(expenses, name, Number(amount));
-    setExpenses(updated);
-    setName("");
-    setAmount("");
-    setShowExpenseModal(false);
-  };
-
-  const handleAddBalance = () => {
-    if (!balanceInput || Number(balanceInput) <= 0) {
-      alert("Please enter a valid amount");
-      return;
-    }
-
-    const currentBalance = getBalance();
-    const newBalance = currentBalance + Number(balanceInput);
-    saveBalance(newBalance);
-    setBalance(newBalance);
-    setBalanceInput("");
-    setShowBalanceModal(false);
-  };
-
-  const handleDeleteExpense = (index) => {
-    const updated = deleteExpense(expenses, index);
-    setExpenses(updated);
-  };
-
-  const handleVoiceExpenseChanged = () => {
-    setExpenses(getExpenses());
-    setBalance(getBalance());
-  };
-
-  const goToPage = (path) => {
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      navigate(path);
-    }, 1200);
-  };
-
-  // 🔥 NEW: smooth navigation for profile page
-  const goToProfile = () => {
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      navigate("/profile");
-    }, 700);
-  };
-
-  // ── Group expenses by active tab ──────────────────────────
-  const filteredChartData = useMemo(() => {
-    const grouped = {};
-
-    expenses.forEach((e) => {
-      let key;
-      if (activeTab === "day") {
-        key = e.date;
-      } else if (activeTab === "month") {
-        key = e.date?.slice(0, 7);
-      } else {
-        key = e.date?.slice(0, 4);
-      }
-
-      if (!key) return;
-      grouped[key] = (grouped[key] || 0) + Number(e.amount);
-    });
-
-    const sortedKeys = Object.keys(grouped).sort();
-
-    return {
-      labels: sortedKeys,
-      values: sortedKeys.map((k) => grouped[k]),
-    };
-  }, [expenses, activeTab]);
-
-  const totalSpent = useMemo(
-    () => expenses.reduce((sum, e) => sum + Number(e.amount), 0),
-    [expenses]
-  );
-
-  const chartData = {
-    series: [
-      {
-        name: "Expenses",
-        data: filteredChartData.values,
-      },
-    ],
-    options: {
-      chart: {
-        type: "line",
-        background: "transparent",
-        toolbar: { show: false },
-      },
-      stroke: {
-        curve: "smooth",
-        width: 4,
-      },
-      xaxis: {
-        categories: filteredChartData.labels,
-        labels: {
-          style: { colors: "#ccc" },
-        },
-      },
-      yaxis: {
-        labels: {
-          style: { colors: "#ccc" },
-          formatter: (val) => `₹${val}`,
-        },
-      },
-      tooltip: {
-        theme: "dark",
-        y: {
-          formatter: (val) => `₹${val}`,
-        },
-      },
-      grid: {
-        borderColor: "rgba(255,255,255,0.2)",
-      },
-      theme: {
-        mode: "dark",
-      },
-    },
-  };
-
-  if (loading) {
-    return <Loader />;
-  }
-
   return (
-    <PageWrapper>
-      <>
-        <nav className="navbar">
-          <div className="nav-left">
-            <img src="/logo.png" className="nav-logo" alt="logo" />
-            <h2 className="brand">ExpenseTracker</h2>
-          </div>
-
-          <ul className="nav-links">
-            <li>
-              <Link to="/">Dashboard</Link>
-            </li>
-
-            <li>
-              <a
-                href="#expense-section"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document
-                    .getElementById("expense-section")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                Expenses
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="#analytics-section"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document
-                    .getElementById("analytics-section")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                Reports
-              </a>
-            </li>
-
-            <li>
-              <Link
-                to="/currency"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setLoading(true);
-
-                  setTimeout(() => {
-                    navigate("/currency");
-                  }, 900);
-                }}
-              >
-                Currency-Exchanger
-              </Link>
-            </li>
-
-            {/* ✅ UPDATED PROFILE LINK */}
-            <li>
-              <Link
-                to="/profile"
-                onClick={(e) => {
-                  e.preventDefault();
-                  goToProfile();
-                }}
-              >
-                Profile
-              </Link>
-            </li>
-          </ul>
-
-          <div className="nav-right">
-            {loggedInUser ? (
-              <>
-                {/* ✅ UPDATED: user name clickable -> profile */}
-                <button
-                  className="user-greeting profile-link-btn"
-                  onClick={goToProfile}
-                  title="Go to Profile"
-                >
-                  Hi, {loggedInUser.name}
-                </button>
-
-                <button className="nav-btn logout-btn" onClick={handleLogout}>
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  className="login-link"
-                  onClick={() => goToPage("/login")}
-                >
-                  Login
-                </button>
-
-                <button
-                  className="nav-btn"
-                  onClick={() => goToPage("/signup")}
-                >
-                  SIGN-UP
-                </button>
-              </>
-            )}
-          </div>
-        </nav>
-
-        <div className="container">
-          <div className="hero">
-            <h1>Track Expenses Effortlessly</h1>
-            <p className="subtitle">
-              Improve accountability and Enhance financial performance.
-            </p>
-          </div>
-
-          <div className="dashboard">
-            <div className="left-side">
-              <div className="card balance">
-                <h3>Current Balance</h3>
-                <p className="amount">
-                  ₹ {calculateCurrentBalance(expenses, balance) || 0}
-                </p>
-              </div>
-
-              <div className="card balance">
-                <h3>Total Spent</h3>
-                <p className="amount" style={{ color: "#ff6b6b" }}>
-                  ₹ {totalSpent || 0}
-                </p>
-              </div>
-
-              <div className="actions">
-                <div
-                  className="card action"
-                  onClick={() => setShowExpenseModal(true)}
-                >
-                  <h3>Add Expense</h3>
-                </div>
-
-                <div
-                  className="card action"
-                  onClick={() => setShowBalanceModal(true)}
-                >
-                  <h3>Add Balance</h3>
-                </div>
-              </div>
-            </div>
-
-            <div className="right-side" id="expense-section">
-              <div className="card">
-                <h3>Recent Expenses</h3>
-
-                <div className="expense-list">
-                  {expenses.length > 0 ? (
-                    expenses.map((exp, i) => (
-                      <div className="expense" key={i}>
-                        <div className="expense-name">{exp.name}</div>
-                        <div className="expense-date">{exp.date}</div>
-                        <div className="expense-amount">₹ {exp.amount}</div>
-
-                        <button
-                          className="delete-btn"
-                          onClick={() => handleDeleteExpense(i)}
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ))
-                  ) : (
-                    <p>No expenses added yet.</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="analytics" id="analytics-section">
-            <div className="analytics-section">
-              <div className="analytics-header">
-                <h2>Expense Analytics</h2>
-
-                <div className="graph-tabs">
-                  {["day", "month", "year"].map((tab) => (
-                    <button
-                      key={tab}
-                      className={activeTab === tab ? "active" : ""}
-                      onClick={() => setActiveTab(tab)}
-                    >
-                      {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {filteredChartData.values.length > 0 ? (
-                <Chart
-                  options={chartData.options}
-                  series={chartData.series}
-                  type="line"
-                  height={350}
-                />
-              ) : (
-                <p
-                  style={{
-                    textAlign: "center",
-                    color: "#aaa",
-                    padding: "2rem",
-                  }}
-                >
-                  No expense data to display. Add some expenses first!
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="secondary">
-            <h3>
-              Monitor daily expenses, categorize spending, and optimize your
-              budget effortlessly.
-            </h3>
-            <p>
-              Record expenses instantly. Analyze spending patterns. Make smarter
-              financial decisions.
-            </p>
-          </div>
-        </div>
-
-        {showExpenseModal && (
-          <div className="modal" style={{ display: "flex" }}>
-            <div className="modal-content">
-              <button
-                className="close-btn"
-                onClick={() => setShowExpenseModal(false)}
-              >
-                ✕
-              </button>
-
-              <h2>Add Expense</h2>
-
-              <form onSubmit={handleAddExpense}>
-                <div className="form-group">
-                  <label>Expense Name</label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Amount</label>
-                  <input
-                    type="number"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                  />
-                </div>
-
-                <button type="submit" className="btn-primary">
-                  Add Expense
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {showBalanceModal && (
-          <div className="modal" style={{ display: "flex" }}>
-            <div className="modal-content">
-              <button
-                className="close-btn"
-                onClick={() => setShowBalanceModal(false)}
-              >
-                ✕
-              </button>
-
-              <h2>Add Balance</h2>
-
-              <input
-                type="number"
-                value={balanceInput}
-                onChange={(e) => setBalanceInput(e.target.value)}
-              />
-
-              <button className="btn-primary" onClick={handleAddBalance}>
-                Add Balance
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* 🔥 Voice Assistant Added Here */}
-        <VoiceAssistant onExpenseChanged={handleVoiceExpenseChanged} />
-      </>
-    </PageWrapper>
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-title"
+      className={wide ? "wide" : ""}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div className="dialog-inner">
+        <button className="round small close" aria-label="Close" onClick={close}>
+          <LuX />
+        </button>
+        {children}
+      </div>
+    </dialog>
   );
 }
 
-export default Dashboard;
+function Rail({ open, demo, name }) {
+  return (
+    <aside>
+      <Link className="logo" to="/" aria-label="Expense Planner">
+        <img src="/mark.svg" alt="" />
+      </Link>
+      <nav aria-label="Planner">
+        <button
+          className="active"
+          aria-label="Dashboard"
+          aria-current="page"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <LuLayoutGrid />
+        </button>
+        <button aria-label="Transactions" onClick={() => open({ type: "list" })}>
+          <LuArrowLeftRight />
+        </button>
+        <button aria-label="Reports" onClick={() => open({ type: "reports" })}>
+          <LuChartColumn />
+        </button>
+        <button aria-label="Budget" onClick={() => open({ type: "budget" })}>
+          <LuWalletMinimal />
+        </button>
+        <Link aria-label="Currency converter" to="/currency">
+          <LuCoins />
+        </Link>
+      </nav>
+      <div className="user-nav">
+        <button aria-label="Settings" onClick={() => open({ type: "settings" })}>
+          <LuSettings />
+        </button>
+        <Link aria-label="Profile" className="avatar" to="/profile">
+          {demo ? <img src="/avatar.svg" alt="" /> : name ? name[0].toUpperCase() : <LuUserRound />}
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+export default function Dashboard() {
+  const navigate = useNavigate();
+  const [today, setToday] = useState(() => new Date());
+  const [ledger, setLedger] = useState(() => readLedger(today));
+  const [modal, open] = useState(null);
+  const close = () => open(null);
+  const profile = getUserProfile();
+  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+  const { demo, entries, budget } = ledger;
+  const name = profile.fullName?.trim() || user?.name || (demo ? "Alex" : "");
+  const currency = profile.currency || "INR";
+  const money = formatter(currency);
+  function refresh() {
+    const now = new Date();
+    setToday(now);
+    setLedger(readLedger(now));
+  }
+  function saved() {
+    refresh();
+    close();
+  }
+  useEffect(() => {
+    function shortcut(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!document.querySelector("dialog[open]")) open({ type: "list" });
+      }
+    }
+    const timer = setInterval(() => {
+      if (dateKey(new Date()) !== dateKey(today)) refresh();
+    }, 60000);
+    function syncStorage() {
+      close();
+      refresh();
+    }
+    window.addEventListener("storage", syncStorage);
+    window.addEventListener("keydown", shortcut);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("storage", syncStorage);
+      window.removeEventListener("keydown", shortcut);
+    };
+  }, [today]);
+  const shared = { open, entries, today, money };
+  const type = modal?.type;
+  return (
+    <div className="workspace">
+      <Rail {...{ open, demo, name }} />
+      <main>
+        <header>
+          <div className="welcome">
+            <div>
+              <h1>Hello{name ? ", " + name.split(" ")[0] : ""}!</h1>
+              {demo && (
+                <button className="demo" onClick={() => open({ type: "demo" })}>
+                  Demo data
+                </button>
+              )}
+            </div>
+            <p>
+              {today.toLocaleDateString("en-GB", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </p>
+          </div>
+          <div className="tools">
+            <button
+              className="search"
+              aria-label="Search transactions"
+              onClick={() => open({ type: "list" })}
+            >
+              <LuSearch />
+              <span>Search transactions</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+            <button
+              className="round voice"
+              aria-label="Voice commands"
+              title="Voice commands"
+              onClick={() => open({ type: "voice" })}
+            >
+              <LuMic />
+            </button>
+            <button
+              className="primary add"
+              aria-label="Add transaction"
+              onClick={() => open({ type: "entry" })}
+            >
+              <LuPlus />
+              <span>Add transaction</span>
+            </button>
+          </div>
+        </header>
+        <div className="dashboard">
+          <Overview {...{ ledger, today, money }} />
+          <Calendar {...{ entries, today, money }} onDay={(day) => open({ type: "list", day })} />
+          <Transactions {...shared} />
+          <Budget {...{ ledger, today, money }} onEdit={() => open({ type: "budget" })} />
+        </div>
+      </main>
+      {modal && (
+        <Dialog key={type} close={close} wide={type === "list"}>
+          {type === "entry" && (
+            <EntryForm
+              {...{ today, money, demo, currency }}
+              initialIncome={modal.income}
+              item={modal.item}
+              day={modal.day}
+              onSave={saved}
+            />
+          )}
+          {type === "list" && <History {...shared} day={modal.day} />}
+          {type === "reports" && <Reports {...{ entries, money }} />}
+          {type === "voice" && (
+            <VoiceAssistant onExpenseChanged={refresh} demo={demo} currency={currency} />
+          )}
+          {type === "budget" && (
+            <>
+              <h2 id="dialog-title">Monthly budget</h2>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveUserProfile({ ...profile, monthlyBudget: e.currentTarget.elements.limit.value });
+                  saved();
+                }}
+              >
+                <label>
+                  Spending limit ({currency})
+                  <input
+                    autoFocus
+                    type="number"
+                    min=".01"
+                    step=".01"
+                    max="99999999999"
+                    name="limit"
+                    placeholder="0.00"
+                    defaultValue={demo ? "" : budget || ""}
+                    required
+                  />
+                </label>
+                <p>
+                  {demo
+                    ? "Saving starts your ledger and hides the sample data."
+                    : "This limit applies to each calendar month."}
+                </p>
+                <button className="primary">Save budget</button>
+              </form>
+            </>
+          )}
+          {type === "demo" && (
+            <>
+              <h2 id="dialog-title">Sample data</h2>
+              <p>
+                You’re exploring a sample ledger. Start fresh or add your first transaction to switch to
+                your own data. Your entries stay in this browser.
+              </p>
+              <button
+                className="primary"
+                onClick={() => {
+                  localStorage.setItem("plannerStarted", "1");
+                  saved();
+                }}
+              >
+                Start fresh
+              </button>
+            </>
+          )}
+          {type === "settings" && (
+            <>
+              <h2 id="dialog-title">Settings</h2>
+              <div className="settings">
+                <Link to="/profile">
+                  <LuUserRound /> Profile & currency <LuChevronRight />
+                </Link>
+                <button onClick={() => open({ type: "budget" })}>
+                  <LuWalletMinimal /> Monthly budget <LuChevronRight />
+                </button>
+                {demo && (
+                  <button onClick={() => open({ type: "demo" })}>
+                    Sample data <LuChevronRight />
+                  </button>
+                )}
+                {user ? (
+                  <button
+                    onClick={() => {
+                      localStorage.removeItem("loggedInUser");
+                      navigate("/login");
+                    }}
+                  >
+                    <LuLogOut /> Log out
+                  </button>
+                ) : (
+                  <>
+                    <Link to="/login">
+                      Log in <LuChevronRight />
+                    </Link>
+                    <Link to="/signup">
+                      Create account <LuChevronRight />
+                    </Link>
+                  </>
+                )}
+              </div>
+              <p>Transactions and preferences are shared across accounts on this browser.</p>
+            </>
+          )}
+        </Dialog>
+      )}
+    </div>
+  );
+}

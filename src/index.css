@@ -1,66 +1,127 @@
+@import "@fontsource-variable/inter";
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
+  font-family:
+    "Inter Variable",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color-scheme: dark;
+  color: #fafafa;
+  --base: #171819;
+  --panel: #28292b;
+  --field: #363739;
+  --muted: #adaeb2;
+  --rule: #ffffff17;
+  --lime: #d1f96b;
+  --blue: #536deb;
+  --gap: clamp(16px, 1.45vw, 24px);
+  --pad: clamp(22px, 2.05vw, 34px);
+  background: var(--base);
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-size: 15px;
+  letter-spacing: -0.02em;
 }
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
-body {
+* {
+  box-sizing: border-box;
   margin: 0;
+  padding: 0;
+}
+body {
   min-width: 320px;
   min-height: 100vh;
 }
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  border: 0;
+  background: none;
 }
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+button,
+a,
+select {
   cursor: pointer;
-  transition: border-color 0.25s;
+  -webkit-tap-highlight-color: transparent;
 }
-button:hover {
-  border-color: #646cff;
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    color 0.16s,
+    background-color 0.16s,
+    transform 0.16s,
+    filter 0.16s;
 }
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+button:active,
+a:active {
+  transform: scale(0.97);
 }
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+strong,
+b {
+  font-weight: 580;
+}
+h1 {
+  font-size: clamp(26px, 2.2vw, 34px);
+  letter-spacing: -0.05em;
+}
+h2 {
+  font-size: clamp(18px, 1.43vw, 22px);
+  letter-spacing: -0.04em;
+}
+h3 {
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+p {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 14px;
+}
+svg {
+  flex-shrink: 0;
+}
+svg[stroke="currentColor"] {
+  stroke-width: 1.75;
+}
+img {
+  display: block;
+  width: 100%;
+}
+option {
+  background: #2c2c2e;
+  color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

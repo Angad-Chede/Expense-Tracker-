@@ -1,28 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import PageWrapper from "./PageWrapper";
-import {
-  getUserProfile,
-  saveUserProfile,
-} from "../utils/expenseLogic";
+import { getUserProfile, saveUserProfile } from "../utils/expenseLogic";
 
 export default function Profile() {
-  const [profile, setProfile] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    currency: "INR",
-    monthlyBudget: "",
-    bio: "",
-  });
+  const [profile, setProfile] = useState(getUserProfile);
 
   const [savedMessage, setSavedMessage] = useState("");
-
-  useEffect(() => {
-    const existingProfile = getUserProfile();
-    if (existingProfile) {
-      setProfile(existingProfile);
-    }
-  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -84,11 +67,7 @@ export default function Profile() {
 
             <div className="form-group">
               <label>Preferred Currency</label>
-              <select
-                name="currency"
-                value={profile.currency}
-                onChange={handleChange}
-              >
+              <select name="currency" value={profile.currency} onChange={handleChange}>
                 <option value="INR">INR (₹)</option>
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
@@ -100,6 +79,8 @@ export default function Profile() {
               <label>Monthly Budget</label>
               <input
                 type="number"
+                step="0.01"
+                min="0"
                 name="monthlyBudget"
                 value={profile.monthlyBudget}
                 onChange={handleChange}
