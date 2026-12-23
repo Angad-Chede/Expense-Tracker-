@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   LuArrowUpRight,
   LuArrowDownRight,
@@ -6,7 +6,7 @@ import {
   LuChevronLeft,
   LuChevronRight,
   LuPencil,
-  LuPlus,
+  LuArrowRight,
 } from "react-icons/lu";
 import { dateKey, displayDate, overview, shift, total } from "../utils/planner";
 
@@ -235,6 +235,64 @@ export function Calendar({ today, entries, onDay, money }) {
   );
 }
 
+function SetBudgetButton({ onEdit }) {
+  const drag = useRef(null);
+  const moved = useRef(false);
+  const [offset, setOffset] = useState(null);
+
+  function start(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    const button = event.currentTarget;
+    button.setPointerCapture(event.pointerId);
+    moved.current = false;
+    drag.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      travel: button.clientWidth - button.clientHeight,
+    };
+  }
+
+  function move(event) {
+    if (drag.current?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.current.x;
+    if (Math.abs(dx) > 6) moved.current = true;
+    if (moved.current) setOffset(Math.max(0, Math.min(dx, drag.current.travel)));
+  }
+
+  function finish(event) {
+    if (drag.current?.id !== event.pointerId) return;
+    const { x, travel } = drag.current;
+    drag.current = null;
+    setOffset(null);
+    if (event.type === "pointerup" && moved.current && event.clientX - x >= travel * 0.8) {
+      onEdit();
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="budget-set"
+      aria-label="Set budget"
+      aria-haspopup="dialog"
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      onLostPointerCapture={finish}
+      onClick={(event) => {
+        // A completed or abandoned drag can also generate a click.
+        if (!moved.current || event.detail === 0) onEdit();
+      }}
+    >
+      <span aria-hidden="true" style={{ transform: "translateX(" + (offset ?? 0) + "px)" }}>
+        <LuArrowRight />
+      </span>
+      Set
+    </button>
+  );
+}
+
 export function Budget({ ledger, today, money, onEdit }) {
   const { budget, entries } = ledger;
   const spent = total(entries.filter((e) => !e.income && e.date.startsWith(dateKey(today).slice(0, 7))));
@@ -268,9 +326,7 @@ export function Budget({ ledger, today, money, onEdit }) {
               <p>of {money(budget)} used</p>
             </>
           ) : (
-            <button className="primary" onClick={onEdit}>
-              <LuPlus /> Set budget
-            </button>
+            <p>No budget set</p>
           )}
         </div>
       </div>
@@ -290,6 +346,7 @@ export function Budget({ ledger, today, money, onEdit }) {
           <strong>{budget ? money(Math.abs(budget - spent)) : "—"}</strong>
         </div>
       </div>
+      {!budget && <SetBudgetButton onEdit={onEdit} />}
     </section>
   );
 }

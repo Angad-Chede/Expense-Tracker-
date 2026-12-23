@@ -512,8 +512,44 @@ kbd {
   width: 100%;
   display: block;
 }
-.gauge .primary {
-  white-space: nowrap;
+.budget-set {
+  position: relative;
+  align-self: center;
+  width: min(100%, 320px);
+  min-height: 54px;
+  padding: 5px 54px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #161914;
+  font-weight: 650;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.budget-set:active {
+  transform: none;
+}
+.budget-set span {
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--lime);
+  background: #202322;
+  font-size: 21px;
+  cursor: grab;
+}
+.budget-set:active span {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .budget-set:not(:active) span {
+    transition: transform 180ms ease-out;
+  }
+  .budget-set:hover svg {
+    transform: translateX(2px);
+  }
 }
 .gauge div {
   position: absolute;

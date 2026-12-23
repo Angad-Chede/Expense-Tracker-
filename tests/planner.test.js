@@ -134,7 +134,7 @@ test("React renders the preview, all dashboard tools and the empty state", async
     const empty = dashboard();
     assert.doesNotMatch(empty, /Demo data|Spotify|NaN/);
     assert.match(empty, /No transactions/);
-    assert.match(empty, /Set budget/);
+    assert.match(empty, /class="budget-stats".*aria-label="Set budget".*<\/span>Set<\/button>/);
     updateEntry(null, entry);
     assert.match(dashboard(), /Coffee/);
   } finally {
