@@ -508,9 +508,12 @@ kbd {
   margin: auto;
   text-align: center;
 }
-.gauge svg {
+.gauge > svg {
   width: 100%;
   display: block;
+}
+.gauge .primary {
+  white-space: nowrap;
 }
 .gauge div {
   position: absolute;
