@@ -3,6 +3,7 @@ import Dashboard from "./components/Dashboard.jsx";
 import Sync, { SyncStatus } from "./components/Sync.jsx";
 import CurrencyExchanger from "./components/CurrencyExchanger";
 import Profile from "./components/Profile";
+import Review from "./components/Review";
 import "./assets/css/style.css";
 import "./assets/css/responsive.css";
 
@@ -18,6 +19,7 @@ function App() {
         <Route path="/signup" element={<Navigate to="/sync" replace />} />
 
         <Route path="/sync" element={<Sync />} />
+        <Route path="/review" element={<Review />} />
         <Route path="/currency" element={<CurrencyExchanger />} />
 
         <Route path="/profile" element={<Profile />} />

@@ -122,7 +122,7 @@ export function History({ entries, day, today, money, open }) {
     (e) =>
       (!day || e.date === day) &&
       (filter === "All" || e.income === (filter === "Income")) &&
-      [e.name, e.category, e.date, e.amount, displayDate(e.date)]
+      [e.name, e.category, e.date, e.amount, e.paymentApp, displayDate(e.date)]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -174,6 +174,7 @@ export function EntryForm({ item, day, initialIncome, today, demo, money, curren
     const name = form.get("name").trim();
     if (!name && !income) return;
     updateEntry(item, {
+      ...(item?.draftId ? { draftId: item.draftId, paymentApp: item.paymentApp } : {}),
       income,
       name: name || form.get("category"),
       amount: Number(form.get("amount")),
@@ -284,6 +285,7 @@ export function EntryForm({ item, day, initialIncome, today, demo, money, curren
             />
           </label>
         </div>
+        {item?.paymentApp && <p>Reviewed from {item.paymentApp}</p>}
         {demo && <p>Saving starts your ledger and hides the sample data.</p>}
         <div className="actions">
           {item && (
