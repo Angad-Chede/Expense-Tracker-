@@ -16,6 +16,7 @@
     "apexcharts": "^5.10.1",
     "framer-motion": "^12.35.0",
     "lottie-react": "^2.4.1",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-apexcharts": "^2.1.0",
     "react-dom": "^19.2.0",

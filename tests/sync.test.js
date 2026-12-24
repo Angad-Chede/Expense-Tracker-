@@ -1,7 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { authorized } from "../api/ledger.js";
+import { authorized, issue, validToken } from "../api/ledger.js";
+
+test("invites expire after two minutes and cannot access records directly", () => {
+  const hash = "a".repeat(64);
+  const now = Date.now();
+  const invite = issue("invite", hash, now);
+  assert.ok(validToken(invite, "invite", hash, now + 119999));
+  assert.ok(!validToken(invite, "invite", hash, now + 120000));
+  assert.ok(!validToken(invite, "invite", "b".repeat(64)));
+  assert.ok(!authorized("Bearer " + invite, hash));
+  const device = issue("device", hash);
+  assert.ok(authorized("Bearer " + device, hash));
+  assert.ok(!authorized("Bearer " + device, "b".repeat(64)));
+  assert.ok(!validToken(device, "invite", hash));
+});
 import { connect, disconnect, paired, snapshot, synchronize, write } from "../src/utils/storage.js";
 import { readLedger, updateEntry } from "../src/utils/planner.js";
 

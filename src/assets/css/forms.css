@@ -295,3 +295,21 @@ output {
   background: #47321f;
   color: #ffdaa6;
 }
+
+.phone-code {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.phone-code svg {
+  width: min(100%, 256px);
+  height: auto;
+  border-radius: 14px;
+}
+.phone-code strong {
+  color: var(--lime);
+}
+.phone-code button {
+  min-height: 44px;
+}
