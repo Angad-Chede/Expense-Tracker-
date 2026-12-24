@@ -1,4 +1,5 @@
-import { getBalance, getExpenses, getUserProfile, saveBalance, saveExpenses } from "./expenseLogic.js";
+import { paired, read, write } from "./storage.js";
+import { getBalance, getExpenses, getUserProfile, saveExpenses } from "./expenseLogic.js";
 
 export const categories = [
   "Food & Dining",
@@ -83,14 +84,14 @@ function preview(today) {
 export function readLedger(today) {
   const profile = getUserProfile();
   if (
-    !["expenses", "balance", "userProfile", "loggedInUser", "plannerStarted", "incomes"].some(
+    !paired() && !["expenses", "balance", "userProfile", "loggedInUser", "plannerStarted", "incomes"].some(
       (key) => localStorage.getItem(key) !== null,
     )
   ) {
     return preview(today);
   }
   const expenses = getExpenses();
-  const incomes = JSON.parse(localStorage.getItem("incomes") || "[]");
+  const incomes = read("incomes", []);
   const entries = [expenses, incomes].flatMap((items, type) =>
     items.map((e, index) => ({ category: "Other", ...e, index, income: Boolean(type) })),
   );
@@ -108,7 +109,7 @@ export function readLedger(today) {
 // The original balance key includes all additions, including those without a date.
 export function updateEntry(original, next) {
   const income = original?.income ?? next.income;
-  const items = income ? JSON.parse(localStorage.getItem("incomes") || "[]") : getExpenses();
+  const items = income ? read("incomes", []) : getExpenses();
   const existing = original && items[original.index];
   if (original && (!existing || existing.created !== original.created)) return;
   if (original) {
@@ -116,8 +117,10 @@ export function updateEntry(original, next) {
     else items.splice(original.index, 1);
   } else items.push(next);
   if (income) {
-    localStorage.setItem("incomes", JSON.stringify(items));
-    saveBalance(round(getBalance() - Number(existing?.amount || 0) + Number(next?.amount || 0)));
+    write({
+      incomes: items,
+      balance: round(getBalance() - Number(existing?.amount || 0) + Number(next?.amount || 0)),
+    });
   } else saveExpenses(items);
 }
 

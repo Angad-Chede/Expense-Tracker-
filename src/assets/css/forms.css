@@ -287,3 +287,11 @@ output {
     font-size: 12px;
   }
 }
+
+.sync-warning {
+  display: flex;
+  padding: 10px 16px;
+  text-align: center;
+  background: #47321f;
+  color: #ffdaa6;
+}

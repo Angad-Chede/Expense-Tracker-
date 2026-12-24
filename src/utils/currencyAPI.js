@@ -1,19 +1,12 @@
-const API_KEY = import.meta.env.VITE_CURRENCY_API_KEY;
-
-export const convertCurrency = async (from, to, amount) => {
+export async function convertCurrency(from, to) {
   try {
-    const response = await fetch(
-      `https://v6.exchangerate-api.com/v6/${API_KEY}/latest/${from}`
-    );
-
-    const data = await response.json();
-
-    const rate = data.conversion_rates[to];
-
-    return Number(amount) * rate;
-
-  } catch (error) {
-    console.error("Currency conversion failed:", error);
+    const url = new URL("https://api.frankfurter.dev/v2/rates");
+    url.search = new URLSearchParams({ base: from, quotes: to });
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return null;
+    const [quote] = await response.json();
+    return quote?.base === from && quote.quote === to && quote.rate > 0 ? quote : null;
+  } catch {
     return null;
   }
-};
+}

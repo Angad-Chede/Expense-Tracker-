@@ -1,12 +1,13 @@
+import { paired } from "../utils/storage";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   LuArrowLeftRight,
   LuChartColumn,
   LuChevronRight,
   LuCoins,
   LuLayoutGrid,
-  LuLogOut,
+  LuCloud,
   LuMic,
   LuPlus,
   LuSearch,
@@ -89,13 +90,12 @@ function Rail({ open, demo, name }) {
 }
 
 export default function Dashboard() {
-  const navigate = useNavigate();
   const [today, setToday] = useState(() => new Date());
   const [ledger, setLedger] = useState(() => readLedger(today));
   const [modal, open] = useState(null);
   const close = () => open(null);
   const profile = getUserProfile();
-  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+  const user = !paired() && JSON.parse(localStorage.getItem("loggedInUser"));
   const { demo, entries, budget } = ledger;
   const name = profile.fullName?.trim() || user?.name || (demo ? "Alex" : "");
   const currency = profile.currency || "INR";
@@ -273,27 +273,11 @@ export default function Dashboard() {
                     Sample data <LuChevronRight />
                   </button>
                 )}
-                {user ? (
-                  <button
-                    onClick={() => {
-                      localStorage.removeItem("loggedInUser");
-                      navigate("/login");
-                    }}
-                  >
-                    <LuLogOut /> Log out
-                  </button>
-                ) : (
-                  <>
-                    <Link to="/login">
-                      Log in <LuChevronRight />
-                    </Link>
-                    <Link to="/signup">
-                      Create account <LuChevronRight />
-                    </Link>
-                  </>
-                )}
+                <Link to="/sync">
+                  <LuCloud /> Private sync & backup <LuChevronRight />
+                </Link>
               </div>
-              <p>Transactions and preferences are shared across accounts on this browser.</p>
+              <p>{paired() ? "Private sync enabled" : "Saved in this browser only"}</p>
             </>
           )}
         </Dialog>

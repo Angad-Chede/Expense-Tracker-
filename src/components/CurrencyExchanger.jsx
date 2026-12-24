@@ -14,12 +14,14 @@ export default function CurrencyExchanger() {
   async function convert(event) {
     event.preventDefault();
     const value = Number(event.currentTarget.elements.amount.value);
+    const manual = Number(event.currentTarget.elements.rate.value);
     setBusy(true);
-    const amount = from === to ? value : await convertCurrency(from, to, value);
+    const quote = from === to ? { rate: 1 } : manual ? { rate: manual } : await convertCurrency(from, to);
+    const amount = value * quote?.rate;
     setResult(
       Number.isFinite(amount)
-        ? new Intl.NumberFormat("en-US", { style: "currency", currency: to }).format(amount) + " " + to
-        : "Rates are unavailable. Please try again later.",
+        ? new Intl.NumberFormat("en-US", { style: "currency", currency: to }).format(amount) + " " + to + (quote.date ? " · " + quote.date : "")
+        : "Rates unavailable. Enter a manual rate above.",
     );
     setBusy(false);
   }
@@ -68,6 +70,12 @@ export default function CurrencyExchanger() {
               </select>
             </label>
           </div>
+          <label>
+            Manual rate (optional)
+            <input key={from + to} name="rate" type="number" min="0.000000001" step="any"
+              disabled={busy || from === to} placeholder={to + " per " + from} />
+          </label>
+          <p>Leave blank for Frankfurter reference rates. Only the currency pair is sent.</p>
           <button className="primary" disabled={busy}>
             {busy ? "Converting…" : "Convert"}
           </button>

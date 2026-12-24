@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { LuMic } from "react-icons/lu";
 import { getBalance, getExpenses, saveBalance } from "../utils/expenseLogic";
 import { dateKey, formatter, round, total, updateEntry } from "../utils/planner";
-import { parseWithGemini } from "../utils/geminiHelper";
 
 const SpeechRecognition = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 const examples = [
@@ -43,7 +42,6 @@ export default function VoiceAssistant({ onExpenseChanged, demo, currency }) {
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [cloud, setCloud] = useState(false);
   const recognition = useRef(null);
   const mounted = useRef(false);
   const money = formatter(currency);
@@ -60,7 +58,7 @@ export default function VoiceAssistant({ onExpenseChanged, demo, currency }) {
     setBusy(true);
     let reply;
     try {
-      const parsed = localCommand(text) || (cloud && (await parseWithGemini(text)));
+      const parsed = localCommand(text);
       if (!mounted.current) return;
       const { intent, params } = parsed || {};
       const amount = round(Number(params?.amount));
@@ -119,8 +117,12 @@ export default function VoiceAssistant({ onExpenseChanged, demo, currency }) {
     };
     mic.onerror = () => setFeedback("Could not hear you. Check microphone access or type a command.");
     mic.onend = () => setListening(false);
-    mic.start();
-    setListening(true);
+    try {
+      mic.start();
+      setListening(true);
+    } catch {
+      setFeedback("Microphone unavailable. Type a command below.");
+    }
   }
   return (
     <>
@@ -147,12 +149,6 @@ export default function VoiceAssistant({ onExpenseChanged, demo, currency }) {
             placeholder={examples[0]}
           />
         </label>
-        {import.meta.env.VITE_GEMINI_API_KEY && (
-          <label className="cloud">
-            <input type="checkbox" checked={cloud} onChange={(e) => setCloud(e.target.checked)} />
-            Send unrecognized commands to Gemini
-          </label>
-        )}
         <button className="secondary" disabled={busy || listening}>
           {busy ? "Processing…" : "Run command"}
         </button>

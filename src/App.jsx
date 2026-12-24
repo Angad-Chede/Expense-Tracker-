@@ -1,7 +1,6 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import Dashboard from "./components/Dashboard.jsx";
-import Login from "./components/Login.jsx";
-import Signup from "./components/Signup.jsx";
+import Sync, { SyncStatus } from "./components/Sync.jsx";
 import CurrencyExchanger from "./components/CurrencyExchanger";
 import Profile from "./components/Profile";
 import "./assets/css/style.css";
@@ -10,13 +9,15 @@ import "./assets/css/responsive.css";
 function App() {
   return (
     <BrowserRouter>
+      <SyncStatus />
       <Routes>
         <Route path="/" element={<Dashboard />} />
 
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<Navigate to="/sync" replace />} />
 
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/signup" element={<Navigate to="/sync" replace />} />
 
+        <Route path="/sync" element={<Sync />} />
         <Route path="/currency" element={<CurrencyExchanger />} />
 
         <Route path="/profile" element={<Profile />} />

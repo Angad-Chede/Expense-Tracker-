@@ -43,8 +43,9 @@ const icons = {
 };
 
 function Merchant({ item }) {
+  const merchant = item.name.toLowerCase().split(" ")[0];
   const [Icon, color, background, size] =
-    brands[item.name.toLowerCase().split(" ")[0]] ||
+    (Object.hasOwn(brands, merchant) && brands[merchant]) ||
     (item.income
       ? [LuBriefcaseBusiness, "#1e2614", "#d1f96b", 20]
       : [icons[item.category] || LuReceiptText, "#dedfff", "#42424b", 20]);

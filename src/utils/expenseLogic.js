@@ -1,18 +1,20 @@
+import { read, write } from "./storage.js";
+
 export function getExpenses() {
-  return JSON.parse(localStorage.getItem("expenses")) || [];
+  return read("expenses", []);
 }
 
 export function saveExpenses(expenses) {
-  localStorage.setItem("expenses", JSON.stringify(expenses));
+  write({ expenses });
 }
 
 export function getBalance() {
-  return Number(localStorage.getItem("balance")) || 0;
+  return Number(read("balance", 0)) || 0;
 }
 
 export function saveBalance(balance) {
   const num = Number(balance);
-  localStorage.setItem("balance", isNaN(num) ? 0 : num);
+  write({ balance: isNaN(num) ? 0 : num });
 }
 
 export function calculateCurrentBalance(expenses, balance) {
@@ -53,23 +55,17 @@ export function groupExpensesByDate(expenses) {
 
 export function deleteExpense(expenses, index) {
   const updated = expenses.filter((_, i) => i !== index);
-  localStorage.setItem("expenses", JSON.stringify(updated));
+  saveExpenses(updated);
   return updated;
 }
 
 export function getUserProfile() {
-  return (
-    JSON.parse(localStorage.getItem("userProfile")) || {
-      fullName: "",
-      email: "",
-      phone: "",
-      currency: "INR",
-      monthlyBudget: "",
-      bio: ""
-    }
-  );
+  return {
+    fullName: "", email: "", phone: "", currency: "INR", monthlyBudget: "", bio: "",
+    ...read("userProfile", {}),
+  };
 }
 
 export function saveUserProfile(profile) {
-  localStorage.setItem("userProfile", JSON.stringify(profile));
+  write({ userProfile: profile });
 }
