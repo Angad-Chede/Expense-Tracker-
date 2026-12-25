@@ -11,7 +11,7 @@ export function reportDate(now = Date.now()) {
   return indiaDay(now, new Date(now + istOffset).getUTCHours() < 21 ? -1 : 0);
 }
 
-function groups(items, label) {
+export function groups(items, label) {
   const buckets = new Map();
   for (const item of items) {
     const name = label(item).trim() || "Unknown";

@@ -2,9 +2,13 @@
 
 Run npm ci and npm run dev for the local React app. Use npm test, npm run lint and npm run build for checks. Production uses Vercel Functions and a private Blob store.
 
+## Spending
+
+Daily shows today's recorded spending and the seven days ending on the selected date. Monthly shows each day of the calendar month. Yearly shows all twelve months. Select a bar to see a shorter period or use the arrows and date picker. The ring groups expenses by category or payee. Income and credits are excluded. India time sets the current date. Only recorded payments are counted.
+
 ## Personal sync
 
-Open Settings → Private sync & backup on the device with your real data. Download a JSON copy and pair that device first. Wait for Sync now to show Synced before pairing the next device. Local ledgers stay separate. Disconnect restores the previous browser ledger. Export is a readable archive with no automatic import. Existing browser-only credentials are unused and excluded from sync.
+Open Device sync using the circular arrows on the device with your real data. Download a JSON copy and pair that device first. Wait for Sync now to show Synced before pairing the next device. Local ledgers stay separate. Disconnect restores the previous browser ledger. Export is a readable archive with no automatic import. Existing browser-only credentials are unused and excluded from sync.
 
 Each paired browser keeps a key and local data in localStorage. Anyone with the key or access to that browser can access the ledger. Requests authenticate via a bearer key over HTTPS. Server storage is private, without application-level end-to-end encryption. Use trusted devices only. To revoke a lost key, rotate the production hash, redeploy and pair trusted devices again.
 
@@ -12,7 +16,7 @@ Each paired browser keeps a key and local data in localStorage. Anyone with the 
 
 Connect a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Generate 32 random bytes encoded as base64url for the pairing key, and set PLANNER_KEY_HASH to the lowercase SHA-256 hex digest of that exact text without a newline. Keep both variables server-side. Each deployment with its own ledger needs a separate store. Local vite dev does not serve the API.
 
-One household ledger per store. The API conditionally writes a snapshot up to 2 MB. Concurrent edits require choosing a copy. Active devices poll once a minute and sync after changes. Storage and function quotas apply. Back up before clearing site data. Browser speech recognition may use a network service. Typed commands are local. Exchange rates come from Frankfurter or manual input.
+One household ledger per store. The API conditionally writes a snapshot up to 2 MB. Concurrent edits require choosing a copy. Active devices poll once a minute and sync after changes. Storage and function quotas apply. Back up before clearing site data.
 
 ## QR pairing
 
@@ -20,7 +24,7 @@ On an already paired browser, choose Pair phone with QR code under Private sync.
 
 ## Bank statements
 
-Open Import bank statement under Recent transactions or in Settings. Use CSV, TSV, XLSX or a text-based table PDF (up to 10 MB, 100 PDF pages, 10,000 transactions). Scans, legacy XLS and irregular or wrapped PDF tables may need a CSV export. A sample layout is available at /statement-template.csv. The example contains synthetic records.
+Choose the upload icon at the top of Spending. Use CSV, TSV, XLSX or a text-based table PDF (up to 10 MB, 100 PDF pages, 10,000 transactions). Scans, legacy XLS and irregular or wrapped PDF tables may need a CSV export. A sample layout is available at /statement-template.csv. The example contains synthetic records.
 
 Files and PDF passwords are processed in the browser. Check the sheet, headings, date order, debit and credit mapping, currency, skipped rows and preview totals. Positive signed amounts default to income unless a direction is present or you choose the expense option. No currency conversion takes place. Opening and closing balances are not transactions. Import changes the planner balance by selected credits minus selected expenses. If your balance already includes the selected transactions, choose Keep it unchanged at approval to avoid counting their effect twice. Reconcile against the bank after importing.
 

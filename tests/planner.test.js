@@ -4,7 +4,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { createServer } from "vite";
-import { dateKey, formatter, overview, readLedger, updateEntry } from "../src/utils/planner.js";
+import { dateKey, overview, readLedger, updateEntry } from "../src/utils/planner.js";
 
 const today = new Date(2026, 11, 22, 1);
 const entry = {
@@ -100,7 +100,7 @@ test("period totals, prior periods and closing balances agree across year bounda
   assert.equal(overview(ledger, end, 30)[2].points.at(-1).label, "31 Dec–1 Jan");
 });
 
-test("React renders the preview, all dashboard tools and the empty state", async () => {
+test("Only spending charts and essential controls appear on the dashboard", async () => {
   const server = await createServer({
     configFile: false,
     server: { middlewareMode: true, hmr: false, watch: null },
@@ -109,37 +109,19 @@ test("React renders the preview, all dashboard tools and the empty state", async
   });
   try {
     const { default: Dashboard } = await server.ssrLoadModule("/src/components/Dashboard.jsx");
-    const { History, EntryForm, Reports } = await server.ssrLoadModule(
-      "/src/components/Transactions.jsx",
-    );
     const dashboard = () => renderToStaticMarkup(h(MemoryRouter, {}, h(Dashboard)));
     const html = dashboard();
-    for (const label of [
-      "Demo data",
-      "Financial overview",
-      "Spending calendar",
-      "Monthly budget",
-      "Recent transactions",
-      "Import bank statement",
-    ]) {
-      assert.ok(html.includes(label));
+    for (const label of ["Daily", "Monthly", "Yearly", "Total spent", "Breakdown", "Import bank statement", "Device sync"]) {
+      assert.ok(html.includes(label), label);
     }
-    assert.equal(html.match(/role="slider"/g).length, 3);
-    assert.doesNotMatch(html, /NaN|undefined/);
-    const props = { entries: readLedger(today).entries, today, money: formatter(), currency: "INR" };
-    const history = renderToStaticMarkup(h(MemoryRouter, {}, h(History, props)));
-    assert.match(history, /Spotify/);
-    assert.match(history, /href="\/import"/);
-    assert.match(renderToStaticMarkup(h(Reports, props)), /All-time spending/);
-    assert.match(renderToStaticMarkup(h(EntryForm, props)), /Add expense/);
-    assert.match(renderToStaticMarkup(h(EntryForm, { ...props, initialIncome: true })), /Add balance/);
-    localStorage.setItem("plannerStarted", 1);
-    const empty = dashboard();
-    assert.doesNotMatch(empty, /Demo data|Spotify|NaN/);
-    assert.match(empty, /No transactions/);
-    assert.match(empty, /class="budget-stats".*aria-label="Set budget".*<\/span>Set<\/button>/);
-    updateEntry(null, entry);
-    assert.match(dashboard(), /Coffee/);
+    assert.match(html, /No spending recorded/);
+    assert.doesNotMatch(html, /Demo data|Monthly budget|Spending calendar|Voice|Spotify|NaN|undefined/);
+    const { indiaDay } = await server.ssrLoadModule("/src/utils/daily.js");
+    updateEntry(null, { ...entry, date: indiaDay() });
+    const real = dashboard();
+    assert.match(real, /12\.34/);
+    assert.match(real, /Food &amp; Dining/);
+    assert.doesNotMatch(real, /No spending recorded|NaN/);
   } finally {
     await server.close();
   }

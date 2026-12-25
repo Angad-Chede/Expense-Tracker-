@@ -1,0 +1,144 @@
+.spending {
+  width: min(1140px, 100%);
+  margin: auto;
+  padding: clamp(24px, 6vh, 68px) clamp(14px, 4vw, 48px);
+  font-variant-numeric: tabular-nums;
+}
+.stat-line, .mast h1, .stat-tools, .stat-modes, .date-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stat-line { justify-content: space-between; }
+.mast { margin-bottom: clamp(26px, 5vh, 56px); }
+.mast img { width: 36px; }
+.stat-modes { background: var(--panel); padding: 5px; border-radius: 50px; gap: 3px; }
+.stat-modes button {
+  color: #ccc;
+  border-radius: 30px;
+  flex: 1;
+  min-height: 42px;
+  padding: 0 24px;
+  font-weight: 550;
+}
+.stat-modes [aria-pressed=true] { color: var(--base); background: var(--lime); }
+.date-step label {
+  position: relative;
+  min-width: 170px;
+  text-align: center;
+  line-height: 44px;
+  font-weight: 550;
+  font-size: 17px;
+}
+.date-step input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.date-step label:focus-within { outline: 2px solid var(--lime); }
+.spending button:disabled { cursor: default; opacity: .38; }
+.stat-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) minmax(310px,1fr);
+  gap: var(--gap);
+  margin-top: 24px;
+  align-items: start;
+}
+.stat-panel {
+  border-radius: 26px;
+  background: var(--panel);
+  padding: clamp(18px, 3vw, 36px);
+  min-width: 0;
+}
+.main-stat { display: flex; flex-direction: column; min-height: 464px; }
+.main-stat > .stat-line p { font-size: 16px; }
+.spent {
+  font-size: clamp(39px, 5.4vw, 66px);
+  letter-spacing: -.065em;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.jump { color: var(--lime); font-size: 14px; min-height: 32px; }
+.trend { margin-top: auto; padding-top: 36px; }
+.trend h2 { flex-shrink: 0; font-size: 17px; }
+.trend p { text-align: right; font-size: 13px; overflow-wrap: anywhere; }
+.bars {
+  height: 190px;
+  display: flex;
+  margin: 24px 0 30px;
+  background: repeating-linear-gradient(to top, var(--rule) 0 1px, transparent 1px 25%);
+  border-top: 1px solid var(--rule);
+}
+.bars button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  align-items: flex-end;
+  position: relative;
+  border-radius: 6px;
+}
+.bars button:enabled:hover, .bars button:focus-visible { background: #ffffff0a; }
+.bars span {
+  width: 62%;
+  max-width: 48px;
+  border-radius: 7px 7px 2px 2px;
+  background: #859aff;
+}
+.bars .emphasis span, .bars button:hover span { background: var(--lime); }
+.bars small { position: absolute; top: calc(100% + 12px); color: var(--muted); font-size: 12px; }
+.split select { width: auto; height: auto; font-size: 14px; color: #dbdcde; padding: 9px; background: var(--field); border-radius: 12px; }
+.ring {
+  width: min(62%, 190px);
+  aspect-ratio: 1;
+  margin: 30px auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--field);
+}
+.ring > div {
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  text-align: center;
+  width: 76%;
+  aspect-ratio: 1;
+  background: var(--panel);
+}
+.ring strong { font-size: 34px; }
+.split-list { max-height: 310px; overflow: auto; }
+.split-row {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto minmax(0,auto);
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.split-row + .split-row { border-top: 1px solid var(--rule); }
+.split-row i { width: 10px; height: 10px; border-radius: 50%; }
+.split-row small { color: var(--muted); }
+.no-data { text-align: center; }
+@media(max-width:820px) {
+  .stat-grid { grid-template-columns: 100%; margin-top: 16px; }
+  .main-stat { min-height: 0; }
+  .bars { height: 160px; }
+  .split-list { max-height: none; }
+}
+@media(max-width:700px) {
+  .spending { padding-block: 24px; }
+  .mast { margin-bottom: 26px; }
+  .date-step label { min-width: 0; }
+  .controls { flex-direction: column; gap: 16px; }
+  .date-step, .stat-modes { width: 100%; }
+  .stat-modes button { padding: 0 5px; }
+  .stat-tools { gap: 5px; }
+  .spending .round { width: 42px; min-height: 42px; }
+  .mast img { width: 26px; }
+  .mast h1 { font-size: 23px; gap: 6px; }
+  .bars.Yearly small { font-size: 10px; }
+  .bars.Monthly small { font-size: 11px; }
+  .trend { padding-top: 25px; }
+  .trend p { font-size: 12px; }
+}
+@media(max-width:415px) {
+  .Yearly button:nth-child(even) small { display: none; }
+  .mast .round { width: 40px; min-height: 40px; }
+  .split-row { font-size: 14px; }
+}
