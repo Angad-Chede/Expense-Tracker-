@@ -1,0 +1,91 @@
+.daily-link,
+.daily-link span,
+.day-line,
+.day-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.daily-link {
+  margin-bottom: var(--gap);
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--panel);
+  font-size: 14px;
+  font-weight: 550;
+}
+.daily-link span:last-child {
+  color: var(--lime);
+  gap: 4px;
+}
+.daily,
+.day-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.day-card {
+  background: var(--panel);
+  padding: clamp(18px, 4vw, 30px);
+  border-radius: 24px;
+}
+.day-card .track {
+  margin-top: 9px;
+}
+.day-card .day-line > strong:last-child {
+  text-align: right;
+}
+.day-payment {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 13px;
+}
+.day-payment > div {
+  flex: 1;
+  min-width: 0;
+}
+.day-payment > strong {
+  max-width: 48%;
+}
+.day-payment p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.day-hero {
+  background: #23291e;
+  border: 1px solid #d1f96b32;
+}
+.day-hero p {
+  color: #c0c8b9;
+}
+.day-total {
+  font-size: clamp(32px, 9vw, 54px);
+  letter-spacing: -0.055em;
+  color: var(--lime);
+}
+.day-source a {
+  margin-left: 8px;
+  color: var(--lime);
+}
+.day-picker input {
+  max-width: 240px;
+  text-align: center;
+}
+.day-picker button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.daily .tabs button {
+  min-height: 42px;
+}
+@media (max-width: 440px) {
+  .daily-link {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .daily .tabs button {
+    font-size: 12px;
+  }
+}

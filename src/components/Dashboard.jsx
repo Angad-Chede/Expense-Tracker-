@@ -22,6 +22,7 @@ import { dateKey, formatter, readLedger } from "../utils/planner";
 import { Overview, Calendar, Budget } from "./Insights";
 import { Transactions, History, EntryForm, Reports } from "./Transactions";
 import VoiceAssistant from "./VoiceAssistant";
+import { DailyLink } from "./DailyReport";
 
 function Dialog({ children, close, wide }) {
   const ref = useRef(null);
@@ -185,6 +186,7 @@ export default function Dashboard() {
             </button>
           </div>
         </header>
+        <DailyLink />
         <div className="dashboard">
           <Overview {...{ ledger, today, money }} />
           <Calendar {...{ entries, today, money }} onDay={(day) => open({ type: "list", day })} />
