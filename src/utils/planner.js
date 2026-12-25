@@ -113,7 +113,7 @@ export function updateEntry(original, next) {
   const existing = original && items[original.index];
   if (original && (!existing || existing.created !== original.created)) return;
   if (original) {
-    if (next) items[original.index] = next;
+    if (next) items[original.index] = { ...existing, ...next };
     else items.splice(original.index, 1);
   } else items.push(next);
   if (income) {

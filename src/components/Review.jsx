@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { suggestCategory } from "../utils/categories";
 import PageWrapper from "./PageWrapper";
 import { categories, sources, dateKey, readLedger, updateEntry } from "../utils/planner";
 import { draftFromLink, matchingPayment, paymentEntry } from "../utils/payment";
@@ -62,7 +63,7 @@ function ReviewForm() {
         max="10000000" defaultValue={draft.amount} /></label>
       <label>{income ? "Received from" : "Paid to"}<input name="name" maxLength={65} required
         defaultValue={draft.name || draft.source} /></label>
-      <label>Category<select key={String(income)} name="category" defaultValue="Other">
+      <label>Category<select key={String(income)} name="category" defaultValue={suggestCategory(draft.name, income)}>
         {(income ? sources : categories).map(name => <option key={name}>{name}</option>)}
       </select></label>
       <label>Payment date<input name="date" type="date" min="2000-01-01" required

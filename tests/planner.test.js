@@ -120,13 +120,16 @@ test("React renders the preview, all dashboard tools and the empty state", async
       "Spending calendar",
       "Monthly budget",
       "Recent transactions",
+      "Import bank statement",
     ]) {
       assert.ok(html.includes(label));
     }
     assert.equal(html.match(/role="slider"/g).length, 3);
     assert.doesNotMatch(html, /NaN|undefined/);
     const props = { entries: readLedger(today).entries, today, money: formatter(), currency: "INR" };
-    assert.match(renderToStaticMarkup(h(History, props)), /Spotify/);
+    const history = renderToStaticMarkup(h(MemoryRouter, {}, h(History, props)));
+    assert.match(history, /Spotify/);
+    assert.match(history, /href="\/import"/);
     assert.match(renderToStaticMarkup(h(Reports, props)), /All-time spending/);
     assert.match(renderToStaticMarkup(h(EntryForm, props)), /Add expense/);
     assert.match(renderToStaticMarkup(h(EntryForm, { ...props, initialIncome: true })), /Add balance/);

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { suggestCategory } from "../utils/categories";
 import { SiApple, SiNike, SiSpotify, SiStarbucks, SiSwiggy, SiUber, SiZomato } from "react-icons/si";
 import {
   LuArrowUpRight,
@@ -6,6 +8,7 @@ import {
   LuCarFront,
   LuChevronRight,
   LuClapperboard,
+  LuFileUp,
   LuHouse,
   LuPlus,
   LuReceiptText,
@@ -68,6 +71,7 @@ export function Transactions({ entries, today, money, open, all = false }) {
         )}
       </div>
       <Rows {...{ entries: entries.slice(0, 5), today, money, open }} />
+      <Link className="text-action import-link" to="/import"><LuFileUp /> Import bank statement</Link>
     </section>
   );
 }
@@ -130,6 +134,7 @@ export function History({ entries, day, today, money, open }) {
   return (
     <>
       <h2 id="dialog-title">{day ? displayDate(day) : "All transactions"}</h2>
+      {!day && <Link className="text-action" to="/import"><LuFileUp /> Import bank statement</Link>}
       <label className="searchbox">
         <LuSearch />
         <input
@@ -167,6 +172,8 @@ export function History({ entries, day, today, money, open }) {
 export function EntryForm({ item, day, initialIncome, today, demo, money, currency, onSave }) {
   const [income, setIncome] = useState(item?.income || initialIncome || false);
   const [deleting, setDeleting] = useState(false);
+  const [description, setDescription] = useState(item?.name || "");
+  const [chosen, setChosen] = useState(item?.category);
   const title = income ? "income" : "expense";
   function submit(e) {
     e.preventDefault();
@@ -229,10 +236,10 @@ export function EntryForm({ item, day, initialIncome, today, demo, money, curren
       </h2>
       {!item && (
         <div className="tabs">
-          <button aria-pressed={!income} onClick={() => setIncome(false)}>
+          <button aria-pressed={!income} onClick={() => { setIncome(false); setChosen(null); }}>
             Expense
           </button>
-          <button aria-pressed={income} onClick={() => setIncome(true)}>
+          <button aria-pressed={income} onClick={() => { setIncome(true); setChosen(null); }}>
             Income
           </button>
         </div>
@@ -261,13 +268,15 @@ export function EntryForm({ item, day, initialIncome, today, demo, money, curren
             pattern=".*\S.*"
             required={!income}
             placeholder={income ? "Salary" : "e.g. Groceries"}
-            defaultValue={item?.name}
+            value={description}
+            onChange={event => setDescription(event.target.value)}
           />
         </label>
         <div className="fields">
           <label>
             Category
-            <select name="category" key={String(income)} defaultValue={item?.category}>
+            <select name="category" value={chosen || suggestCategory(description, income)}
+              onChange={event => setChosen(event.target.value)}>
               {(income ? sources : categories).map((c) => (
                 <option key={c}>{c}</option>
               ))}

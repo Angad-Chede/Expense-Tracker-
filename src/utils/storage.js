@@ -18,14 +18,27 @@ function persist(state) {
   localStorage.setItem(slot, JSON.stringify(state));
 }
 
-export function write(changes) {
+export function write(changes, notify = true) {
   const state = paired();
   if (!state) {
-    for (const [key, value] of Object.entries(changes)) localStorage.setItem(key, JSON.stringify(value));
+    const previous = [];
+    try {
+      for (const [key, value] of Object.entries(changes)) {
+        const old = localStorage.getItem(key);
+        localStorage.setItem(key, JSON.stringify(value));
+        previous.push([key, old]);
+      }
+    } catch (error) {
+      for (const [key, value] of previous.reverse()) {
+        if (value == null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+      }
+      throw error;
+    }
     return;
   }
   persist({ ...state, data: { ...state.data, ...changes }, dirty: true });
-  window.dispatchEvent(new Event("ledgerchange"));
+  if (notify) window.dispatchEvent(new Event("ledgerchange"));
 }
 
 async function request(key, body) {

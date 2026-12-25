@@ -4,8 +4,11 @@ import Sync, { SyncStatus } from "./components/Sync.jsx";
 import CurrencyExchanger from "./components/CurrencyExchanger";
 import Profile from "./components/Profile";
 import Review from "./components/Review";
+import { lazy, Suspense } from "react";
 import "./assets/css/style.css";
 import "./assets/css/responsive.css";
+
+const StatementImport = lazy(() => import("./components/StatementImport"));
 
 function App() {
   return (
@@ -20,6 +23,7 @@ function App() {
 
         <Route path="/sync" element={<Sync />} />
         <Route path="/review" element={<Review />} />
+        <Route path="/import" element={<Suspense fallback={<p>Opening importer…</p>}><StatementImport /></Suspense>} />
         <Route path="/currency" element={<CurrencyExchanger />} />
 
         <Route path="/profile" element={<Profile />} />

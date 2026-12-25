@@ -8,6 +8,7 @@ import {
   LuCoins,
   LuLayoutGrid,
   LuCloud,
+  LuFileUp,
   LuMic,
   LuPlus,
   LuSearch,
@@ -262,6 +263,9 @@ export default function Dashboard() {
             <>
               <h2 id="dialog-title">Settings</h2>
               <div className="settings">
+                <Link to="/import">
+                  <LuFileUp /> Import bank statement <LuChevronRight />
+                </Link>
                 <Link to="/profile">
                   <LuUserRound /> Profile & currency <LuChevronRight />
                 </Link>

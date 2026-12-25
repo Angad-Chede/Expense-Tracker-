@@ -17,3 +17,11 @@ One household ledger per store. The API conditionally writes a snapshot up to 2 
 ## QR pairing
 
 On an already paired browser, choose Pair phone with QR code under Private sync. Scan with the phone camera, open the link in your normal browser and confirm pairing. The single-use invitation expires after two minutes. Closing the QR hides it but does not cancel it. The device credential lasts until disconnected locally or invalidated by server key rotation. Keep the code private. Polling pauses after four minutes without interaction and resumes on activity.
+
+## Bank statements
+
+Open Import bank statement under Recent transactions or in Settings. Use CSV, TSV, XLSX or a text-based table PDF (up to 10 MB, 100 PDF pages, 10,000 transactions). Scans, legacy XLS and irregular or wrapped PDF tables may need a CSV export. A sample layout is available at /statement-template.csv. The example contains synthetic records.
+
+Files and PDF passwords are processed in the browser. Check the sheet, headings, date order, debit and credit mapping, currency, skipped rows and preview totals. Positive signed amounts default to income unless a direction is present or you choose the expense option. No currency conversion takes place. Opening and closing balances are not transactions. Import changes the planner balance by selected credits minus selected expenses. If your balance already includes the selected transactions, choose Keep it unchanged at approval to avoid counting their effect twice. Reconcile against the bank after importing.
+
+Categories are local keyword suggestions. Corrections override suggestions. Reference digests and normalized transaction details are compared within the file and against the current ledger again at save time. Similar payments start unchecked. Without stable references, verify matches carefully, especially when the bank changes dates or descriptions. Undo is available on the confirmation screen while the ledger remains unchanged. The existing 2 MB ledger limit applies.

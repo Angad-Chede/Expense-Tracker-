@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LuMic } from "react-icons/lu";
+import { suggestCategory } from "../utils/categories";
 import { getBalance, getExpenses, saveBalance } from "../utils/expenseLogic";
 import { dateKey, formatter, round, total, updateEntry } from "../utils/planner";
 
@@ -81,7 +82,7 @@ export default function VoiceAssistant({ onExpenseChanged, demo, currency }) {
           income,
           amount,
           name,
-          category: "Other",
+          category: suggestCategory(name, income),
           date: dateKey(new Date()),
           created: Date.now(),
         });

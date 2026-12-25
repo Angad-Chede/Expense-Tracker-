@@ -430,6 +430,12 @@ kbd {
 .text-action svg {
   font-size: 17px;
 }
+.recent .import-link {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px;
+  color: var(--lime);
+}
 .recent {
   padding-bottom: calc(var(--pad) * 0.6);
 }
