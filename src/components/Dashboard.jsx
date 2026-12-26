@@ -6,6 +6,7 @@ import { formatter } from "../utils/planner";
 import { indiaDay } from "../utils/daily";
 import { modes, move, period, periodLabel, spending } from "../utils/spending";
 import "../assets/css/spending.css";
+import Payments from "./Payments";
 
 function Trend({ report, mode, today, money, select }) {
   const [point, setPoint] = useState(null);
@@ -81,6 +82,7 @@ export default function Dashboard() {
   const [mode, setMode] = useState("Daily");
   const [selected, setSelected] = useState("");
   const [hidden, setHidden] = useState(false);
+  const [manage, setManage] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const refresh = () => setNow(Date.now());
@@ -160,6 +162,10 @@ export default function Dashboard() {
           </section>
           <Split {...{report, money}} />
         </div>
+        <button className="secondary manage-payments" aria-expanded={manage} onClick={()=>setManage(!manage)}>
+          {manage ? "Close payments" : "View or add payments · Budget"}
+        </button>
+        {manage && <Payments key={mode+day} {...{day,today,mode,money,rows}} refresh={()=>setNow(Date.now())}/>}
       </>}
     </main>
   );

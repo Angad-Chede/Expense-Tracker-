@@ -1,5 +1,7 @@
 # Expense Planner
 
+See the [release plan and manual trial checklist](RELEASE-PLAN.md) for the signed Android app and the separate web workflow.
+
 Run npm ci and npm run dev for the local React app. Use npm test, npm run lint and npm run build for checks. Production uses Vercel Functions and a private Blob store.
 
 ## Spending
@@ -8,7 +10,7 @@ Daily shows today's recorded spending and the seven days ending on the selected 
 
 ## Personal sync
 
-Open Device sync using the circular arrows on the device with your real data. Download a JSON copy and pair that device first. Wait for Sync now to show Synced before pairing the next device. Local ledgers stay separate. Disconnect restores the previous browser ledger. Export is a readable archive with no automatic import. Existing browser-only credentials are unused and excluded from sync.
+Open Device sync using the circular arrows on the device with your real data. Download a JSON copy and pair that device first. Wait for Sync now to show Synced before pairing the next device. Local ledgers stay separate. Disconnect restores the previous browser ledger. Device sync offers encrypted web export and restore. A web restore accepts a .pln web backup or the earlier JSON export in an empty unpaired browser. Android .pln files go through statement import for review. Existing browser-only credentials are unused and excluded from sync.
 
 Each paired browser keeps a key and local data in localStorage. Anyone with the key or access to that browser can access the ledger. Requests authenticate via a bearer key over HTTPS. Server storage is private, without application-level end-to-end encryption. Use trusted devices only. To revoke a lost key, rotate the production hash, redeploy and pair trusted devices again.
 

@@ -6,6 +6,7 @@ import ImportPreview from "./ImportPreview";
 import { readStatement } from "../utils/statementFiles";
 import { columns, parseRows } from "../utils/statement";
 import { compare, identify } from "../utils/importLedger";
+import { phoneRows, unseal } from "../utils/archive";
 import { formatter } from "../utils/planner";
 import { getUserProfile } from "../utils/expenseLogic";
 import { paired, synchronize } from "../utils/storage";
@@ -36,6 +37,16 @@ function FilePicker({ onLoad }) {
     setError("");
     const password = event.currentTarget.elements.password;
     try {
+      if (/\.pln$/i.test(file.name)) {
+        if (file.size > 8388608) throw Error("Choose a backup up to 8 MB.");
+        const currency = getUserProfile().currency;
+        const key = paired()?.key ?? null;
+        const data = await unseal(new Uint8Array(await file.arrayBuffer()), password.value);
+        const {rows, skipped} = phoneRows(data, currency);
+        const identified = await identify(rows);
+        onLoad({ name:file.name, phone:{ rows:compare(identified), skipped, context:{key,currency} } });
+        return;
+      }
       const tables = await readStatement(file, password?.value);
       onLoad({ tables, name: file.name });
     } catch (err) {
@@ -58,24 +69,25 @@ function FilePicker({ onLoad }) {
       <form className="import-card" onSubmit={submit}>
         <label className="file-zone">
           <LuFileUp />
-          <strong>{file ? file.name : "Choose your bank statement"}</strong>
+          <strong>{file ? file.name : "Choose a statement or Android backup"}</strong>
+          <span>Private Planner · encrypted .pln file</span>
           <span>CSV, TSV, XLSX or text PDF · Up to 10 MB</span>
           <input
             type="file"
             aria-label="Choose statement"
             disabled={busy}
-            accept=".csv,.tsv,.txt,.xlsx,.pdf"
+            accept=".csv,.tsv,.txt,.xlsx,.pdf,.pln"
             onChange={(e) => {
               setFile(e.target.files[0]);
               setError("");
-              setLocked(false);
+              setLocked(/\.pln$/i.test(e.target.files[0]?.name));
             }}
           />
         </label>
         {error && <p role="alert">{error}</p>}
         {locked && (
           <label>
-            PDF password
+            {/\.pln$/i.test(file?.name) ? "Android backup password" : "PDF password"}
             <input type="password" name="password" autoComplete="off" required />
           </label>
         )}
@@ -85,7 +97,7 @@ function FilePicker({ onLoad }) {
           devices.
         </p>
         <button className="primary" disabled={!file || busy}>
-          {busy ? "Reading…" : "Check columns"} <LuArrowRight />
+          {busy ? "Reading…" : /\.pln$/i.test(file?.name) ? "Preview payments" : "Check columns"} <LuArrowRight />
         </button>
       </form>
       <section className="import-card">
@@ -334,6 +346,7 @@ export default function StatementImport() {
           <FilePicker
             onLoad={(data) => {
               setFile(data);
+              if (data.phone) setPreview(data.phone);
               jump();
             }}
           />
@@ -345,7 +358,7 @@ export default function StatementImport() {
                 <LuX />
               </button>
             </div>
-            <div hidden={!!preview}>
+            {!file.phone && <div hidden={!!preview}>
               <Mapping
                 file={file}
                 currency={currency}
@@ -354,12 +367,13 @@ export default function StatementImport() {
                   jump();
                 }}
               />
-            </div>
+            </div>}
             {preview && (
               <ImportPreview
                 preview={preview}
                 back={() => {
-                  setPreview(null);
+                  if (file.phone) reset();
+                  else setPreview(null);
                   jump();
                 }}
                 onDone={(value) => {

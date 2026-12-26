@@ -129,7 +129,7 @@ export default function ImportPreview({ preview, onDone, back }) {
                 value={r.category}
                 onChange={(e) => change(r, { category: e.target.value })}
               >
-                {(r.income ? sources : categories).map((c) => (
+                {[...new Set([...(r.income ? sources : categories),r.category])].map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>

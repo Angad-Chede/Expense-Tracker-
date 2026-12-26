@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import PageWrapper from "./PageWrapper";
+import WebBackup from "./WebBackup";
 import { connect, disconnect, paired, snapshot, synchronize } from "../utils/storage";
 
 let pending;
@@ -190,7 +191,8 @@ export default function Sync() {
           </>
         )}
         {message && <p role="status">{message}</p>}
-        <button className="secondary" onClick={backup}>Download records (.json)</button>
+        <WebBackup />
+        <button className="secondary" onClick={backup}>Download unencrypted records (.json)</button>
         <p>The download includes your profile and real transactions. Keep it private.</p>
       </section>
     </PageWrapper>

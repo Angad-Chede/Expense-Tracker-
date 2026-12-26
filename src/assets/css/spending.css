@@ -12,6 +12,16 @@
 .stat-line { justify-content: space-between; }
 .mast { margin-bottom: clamp(26px, 5vh, 56px); }
 .mast img { width: 36px; }
+.manage-payments { margin-top: 20px; width: 100%; }
+.payment-book { display: grid; gap: 18px; margin-top: 22px; }
+.payment-book .stat-line { flex-wrap: wrap; }
+.payment-book progress { width: 100%; height: 8px; accent-color: var(--lime); }
+.payment-book .payment-item { text-align:left; width:100%; padding:14px 0; border-top:1px solid #ffffff16; }
+.payment-item span { overflow-wrap:anywhere; }
+.payment-item small { display:block; margin-top:6px; color:#b6b7bd; }
+.payment-item:hover { color:var(--lime); }
+.payment-book .primary,.payment-book .secondary { width:auto; padding: 12px 18px; }
+.payment-book h2 { font-size:1.22rem; }
 .stat-modes { background: var(--panel); padding: 5px; border-radius: 50px; gap: 3px; }
 .stat-modes button {
   color: #ccc;
