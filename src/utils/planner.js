@@ -25,11 +25,11 @@ export const shift = (date, days) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 export const displayDate = (key) =>
   asDate(key).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-export function formatter(currency = "INR") {
+export function formatter(currency = "INR", minimumFractionDigits = 0) {
   const format = new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
     style: "currency",
     currency,
-    minimumFractionDigits: 0,
+    minimumFractionDigits,
     maximumFractionDigits: 2,
   });
   return (value) => format.format(round(value));

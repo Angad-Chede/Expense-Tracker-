@@ -1,0 +1,14 @@
+<resources>
+    <style name="PlannerTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#021B12</item>
+        <item name="android:colorAccent">#DBFA25</item>
+        <item name="android:colorBackground">#123A29</item>
+        <item name="android:fontFamily">@font/urbanist_400regular</item>
+        <item name="android:alertDialogTheme">@style/PlannerDialog</item>
+    </style>
+    <style name="PlannerDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#DBFA25</item>
+        <item name="android:colorBackground">#123A29</item>
+        <item name="android:fontFamily">@font/urbanist_400regular</item>
+    </style>
+</resources>

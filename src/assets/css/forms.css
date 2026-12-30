@@ -9,7 +9,7 @@ dialog,
   color: inherit;
   border: 1px solid #ffffff0f;
   border-radius: 27px;
-  width: min(470px, 94vw);
+  width: min(490px, 100%);
   margin: auto;
 }
 dialog {
@@ -22,7 +22,7 @@ dialog[open] {
   animation: enter 0.2s ease-out;
 }
 dialog::backdrop {
-  background: #08080aab;
+  background: #011409bd;
   backdrop-filter: blur(6px);
 }
 @keyframes enter {
@@ -73,7 +73,7 @@ dialog.wide {
   gap: 10px;
 }
 .tabs {
-  background: #1c1d1f;
+  background: #082919;
   padding: 4px;
   border-radius: 24px;
   gap: 3px;
@@ -87,7 +87,7 @@ dialog.wide {
   padding: 9px 4px;
 }
 .tabs button[aria-pressed="true"] {
-  background: #404144;
+  background: #36624f;
   color: white;
 }
 .actions {
@@ -150,7 +150,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #aaa;
+  color: #b5cbbf;
 }
 .cloud,
 .searchbox {
@@ -220,7 +220,7 @@ textarea::placeholder {
   gap: 24px;
   max-width: 780px;
   margin: auto;
-  padding: 5vh 3vw;
+  padding: max(24px, env(safe-area-inset-top)) max(14px, 3vw) max(32px, env(safe-area-inset-bottom));
   min-height: 100dvh;
 }
 .back {

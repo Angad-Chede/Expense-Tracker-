@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Private Planner</string>
+    <string name="exclude">Exclude from all totals</string>
+    <string name="save_error">Could not save payment. Check available storage.</string>
+</resources>

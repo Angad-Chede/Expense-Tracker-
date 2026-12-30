@@ -1,88 +1,66 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuChevronLeft, LuChevronRight, LuEye, LuEyeOff, LuFileUp, LuRefreshCw } from "react-icons/lu";
+import {
+  LuCalendarDays, LuChevronLeft, LuChevronRight, LuEye, LuEyeOff, LuFileUp, LuPlus, LuRefreshCw,
+  LuTarget, LuHouse, LuChartSpline, LuChartPie, LuReceiptText,
+} from "react-icons/lu";
 import { getExpenses, getUserProfile } from "../utils/expenseLogic";
-import { formatter } from "../utils/planner";
+import { formatter, total } from "../utils/planner";
 import { indiaDay } from "../utils/daily";
 import { modes, move, period, periodLabel, spending } from "../utils/spending";
-import "../assets/css/spending.css";
-import Payments from "./Payments";
+import CardArt from "./CardArt";
+import { Trend, Split } from "./Charts";
+import { Payments, Editor } from "./Payments";
 
-function Trend({ report, mode, today, money, select }) {
-  const [point, setPoint] = useState(null);
-  const { bars } = report;
-  const child = mode === "Yearly" ? "Monthly" : "Daily";
-  const peak = Math.max(...bars.map(b => b.amount));
-  const caption = { Daily: "Last 7 days", Monthly: "By day", Yearly: "By month" }[mode];
-  return (
-    <div className="trend">
-      <div className="stat-line">
-        <h2>{caption}</h2>
-        <p>{point ? periodLabel(point.date, child) + " · " + money(point.amount) : peak > 0 && "Peak " + money(peak)}</p>
-      </div>
-      <div className={"bars " + mode} onMouseLeave={() => setPoint(null)}>
-        {bars.map((bar, i) => {
-          const showLabel = mode !== "Monthly" || i === 0 || (i + 1) % 5 === 0;
-          const highlight = mode === "Daily" ? i === 6 : bar.amount === peak;
-          return (
-            <button key={bar.date} className={highlight ? "emphasis" : ""}
-              aria-label={periodLabel(bar.date, child) + ", " + money(bar.amount)}
-              disabled={bar.date > today}
-              onFocus={() => setPoint(bar)} onBlur={() => setPoint(null)}
-              onMouseEnter={() => setPoint(bar)} onClick={() => select(child, bar.date)}>
-              <span style={{ height: (bar.amount ? Math.max(2, bar.amount * 100 / peak) : 0) + "%" }} />
-              <small>{showLabel ? bar.label : ""}</small>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+const sections = [
+  ["overview", "Overview", <LuHouse />], ["trend", "Spending trend", <LuChartSpline />],
+  ["breakdown", "Breakdown", <LuChartPie />], ["history", "Transaction history", <LuReceiptText />],
+];
+
+function Dock() {
+  const [active, setActive] = useState("overview");
+  useEffect(() => {
+    function update() {
+      const last = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const visible = sections.filter(([id]) => document.getElementById(id)?.getBoundingClientRect().top < window.innerHeight * .34);
+      setActive(window.scrollY < 12 ? "overview" : last ? "history" : visible.at(-1)?.[0] || "overview");
+    }
+    update();
+    window.addEventListener("scroll", update, {passive: true});
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return <nav aria-label="Spending sections" className="dock">
+    {sections.map(([id, title, icon]) => <a key={id} href={"#" + id} aria-label={title}
+      aria-current={active === id ? "location" : undefined}>{icon}</a>)}
+  </nav>;
 }
 
-const palette = ["#d1f96b", "#869aff", "#ffa979", "#66d7ca", "#d7a1fa", "#a3a6ab"];
-
-const sliceColor = index => palette[index] || "hsl(" + (index * 137.5) % 360 + " 65% 70%)";
-
-function Split({ report, money }) {
-  const [by, setBy] = useState("Category");
-  const groups = by === "Category" ? report.categories : report.payees;
-  let running = 0;
-  const colors = groups.map((group, index) => {
-    running += group.amount;
-    return sliceColor(index) + " 0 " + running / report.spent * 100 + "%";
-  });
-  return (
-    <section className="stat-panel split">
-      <div className="stat-line">
-        <h2>Breakdown</h2>
-        <select aria-label="Group spending by" value={by} onChange={e => setBy(e.target.value)}>
-          <option>Category</option><option>Payee</option>
-        </select>
-      </div>
-      <div className="ring" aria-hidden="true"
-        style={report.spent ? { background: "conic-gradient(" + colors.join(",") + ")" } : {}}>
-        <div><strong>{report.count}</strong><p>{report.count === 1 ? "Payment" : "Payments"}</p></div>
-      </div>
-      {!groups.length && <p className="no-data">No spending recorded</p>}
-      <div className="split-list">
-        {groups.map((g, i) => (
-          <div key={g.name} className="split-row">
-            <i style={{ background: sliceColor(i) }} />
-            <span>{g.name}</span><small>{Math.round(g.amount * 100 / report.spent)}%</small>
-            <strong>{money(g.amount)}</strong>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+function DateStep({ day, today, mode, select }) {
+  const current = period(day, mode) === period(today, mode);
+  const unit = { Daily: "day", Monthly: "month", Yearly: "year" }[mode];
+  return <div className="date-step">
+    <button aria-label={"Previous " + unit} disabled={move(day,mode,-1) < "1900-01-01"}
+      onClick={() => select(mode, move(day, mode, -1))}><LuChevronLeft /></button>
+    <label><LuCalendarDays />{periodLabel(day, mode)}
+      <input aria-label="Choose date" type="date" min="1900-01-01" max={today} value={day}
+        onClick={e => {
+          if (window.top === window && e.nativeEvent.isTrusted) e.currentTarget.showPicker?.();
+        }}
+        onChange={e => {
+          const date = e.target.value;
+          if (date && date >= "1900-01-01" && date <= today) select(mode, date);
+        }} />
+    </label>
+    <button aria-label={"Next " + unit} disabled={current}
+      onClick={() => select(mode, move(day, mode, 1))}><LuChevronRight /></button>
+  </div>;
 }
 
 export default function Dashboard() {
-  const [mode, setMode] = useState("Daily");
+  const [mode, setMode] = useState("Monthly");
   const [selected, setSelected] = useState("");
   const [hidden, setHidden] = useState(false);
-  const [manage, setManage] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const refresh = () => setNow(Date.now());
@@ -100,73 +78,82 @@ export default function Dashboard() {
   const today = indiaDay(now);
   const day = selected || today;
   const current = period(day, mode) === period(today, mode);
-  const money = formatter(getUserProfile().currency || "INR");
+  const profile = getUserProfile();
+  const currency = profile.currency || "INR";
+  const money = formatter(currency);
   const rows = getExpenses();
   const report = spending(rows, day, mode, today);
-  const latest = rows.reduce((last, r) => r.date <= today && r.date > last && r.amount > 0 ? r.date : last, "");
+  const budget = Number(profile.monthlyBudget) || 0;
+  const month = day.slice(0, 7);
+  const monthlySpend = total(rows.filter(r => !r.income && r.date?.startsWith(month) && r.date <= today));
+  const latest = rows.reduce((last, r) => !r.income && r.date <= today && r.date > last && r.amount > 0 ? r.date : last, "");
+  const amount = formatter(currency, 2)(report.spent);
   function select(next, date) {
     setMode(next);
     setSelected(period(date, next) === period(today, next) ? "" : date);
   }
-  const unit = { Daily: "day", Monthly: "month", Yearly: "year" }[mode];
-  return (
-    <main className="spending">
-      <div className="stat-line mast">
-        <h1><img alt="" src="/mark.svg" /> Spending</h1>
-        <div className="stat-tools">
-          <button className="round" aria-label={hidden ? "Show spending" : "Hide spending"}
-            onClick={() => setHidden(!hidden)}>{hidden ? <LuEye /> : <LuEyeOff />}</button>
-          <Link to="/import" className="round" title="Import statement" aria-label="Import statement"><LuFileUp /></Link>
-          <Link to="/sync" className="round" title="Device sync" aria-label="Device sync"><LuRefreshCw /></Link>
+  function open(row) {
+    setEditing({row, day});
+  }
+  return <main className="spending" id="overview">
+    <header className="mast">
+      <h1><img alt="" src="/mark.svg" />Expense Planner</h1>
+      <div className="stat-modes" role="group" aria-label="Report period">
+        {modes.map(m => <button key={m} aria-pressed={m === mode}
+          onClick={() => select(m, day)}>{m}</button>)}
+      </div>
+      <div className="stat-tools">
+        <Link to="/import" className="secondary" title="Import bank statement" aria-label="Import bank statement">
+          <LuFileUp /><span>Import statement</span>
+        </Link>
+        <Link to="/sync" className="round" title="Device sync" aria-label="Device sync"><LuRefreshCw /></Link>
+      </div>
+    </header>
+    <section className={"hero" + (!hidden && amount.length > 11 ? " large-amount" : "")}>
+      <div className="summary">
+        <h2>Total spent
+          <button className="privacy" aria-label={hidden ? "Show spending" : "Hide spending"}
+            onClick={() => setHidden(!hidden)}>{hidden ? <LuEyeOff /> : <LuEye />}</button>
+        </h2>
+        <strong className="spent" aria-live="polite" style={{"--chars": hidden ? 8 : Math.max(8, amount.length)}}>
+          {hidden ? "••••" : amount}
+        </strong>
+        <div className="context">
+          {!hidden && <span><i aria-hidden="true">✦</i>{report.count} {report.count === 1 ? "payment" : "payments"}</span>}
+          <DateStep {...{day, today, mode, select}} />
         </div>
       </div>
-      {hidden ? <div className="stat-panel no-data">
-        <button className="primary" onClick={() => setHidden(false)}>Show spending</button>
-      </div> : <>
-        <div className="stat-line controls">
-          <div className="stat-modes">
-            {modes.map(m => <button key={m} aria-pressed={m === mode}
-              onClick={() => select(m, day)}>{m}</button>)}
-          </div>
-          <div className="stat-line date-step">
-            <button className="round" aria-label={"Previous " + unit}
-              onClick={() => select(mode, move(day, mode, -1))}><LuChevronLeft /></button>
-            <label>{periodLabel(day, mode)}
-              <input aria-label="Choose date" type="date" max={today} value={day}
-                onClick={e => {
-                  if (window.top === window && e.nativeEvent.isTrusted) e.currentTarget.showPicker?.();
-                }}
-                onChange={e => {
-                  const date = e.target.value;
-                  if (date && date <= today) select(mode, date);
-                }} />
-            </label>
-            <button className="round" aria-label={"Next " + unit} disabled={current}
-              onClick={() => select(mode, move(day, mode, 1))}><LuChevronRight /></button>
-          </div>
-        </div>
-        <div className="stat-grid">
-          <section className="stat-panel main-stat">
-            <div className="stat-line">
-              <p>Total spent</p>
-              {!current && <button className="jump" onClick={() => setSelected("")}>
-                {mode === "Daily" ? "Today" : "This " + unit}</button>}
-            </div>
-            <strong className="spent" aria-live="polite">{money(report.spent)}</strong>
-            {!report.count && <div className="stat-line empty-stat">
-              {latest ? <button className="jump" onClick={() => select("Daily", latest)}>
-                Latest payment · {periodLabel(latest, "Daily")}</button> :
-                <Link className="jump" to="/import"><LuFileUp /> Import bank statement</Link>}
-            </div>}
-            <Trend key={mode + day} {...{report, mode, today, money, select}} />
-          </section>
-          <Split {...{report, money}} />
-        </div>
-        <button className="secondary manage-payments" aria-expanded={manage} onClick={()=>setManage(!manage)}>
-          {manage ? "Close payments" : "View or add payments · Budget"}
-        </button>
-        {manage && <Payments key={mode+day} {...{day,today,mode,money,rows}} refresh={()=>setNow(Date.now())}/>}
-      </>}
-    </main>
-  );
+      <CardArt />
+      <div className="quick">
+        {hidden ? <button className="primary" onClick={() => setHidden(false)}><LuEye />Show spending</button> : <>
+          <button className="primary" onClick={() => open(null)}><LuPlus />Add payment</button>
+          <button className="primary blue" onClick={() => open("budget")}><LuTarget />{budget ? "Edit" : "Set"} budget</button>
+        </>}
+      </div>
+    </section>
+    {!hidden && <>
+      {(!current || (!report.count && latest && !latest.startsWith(period(day, mode)))) &&
+        <div className="jumps">
+          {!current && <button onClick={() => setSelected("")}>Back to {mode === "Daily" ? "today" : mode === "Monthly" ? "this month" : "this year"}</button>}
+          {!report.count && latest && <button onClick={() => select("Daily", latest)}>Latest payment · {periodLabel(latest,"Daily")}</button>}
+        </div>}
+      {budget > 0 && <div className="budget-strip">
+        <LuTarget /><span>Monthly budget</span>
+        {mode !== "Yearly" && <progress max={budget} value={Math.min(budget,monthlySpend)} aria-label="Monthly spending"/>}
+        <strong>{mode === "Yearly" ? money(budget) + " per month" :
+          money(Math.abs(budget-monthlySpend)) + (monthlySpend > budget ? " over" : " left") + " of " + money(budget)}</strong>
+      </div>}
+      <div className="stat-grid">
+        <Trend key={mode + day} {...{report, mode, today, money, select}} preview={!latest && current} />
+        <Split {...{report, money}} />
+      </div>
+      <Payments key={mode+day} {...{day, today, mode, money, rows, open}} />
+      <Dock />
+    </>}
+    {editing && <Editor {...{editing, budget, today}} close={date => {
+      setEditing(null);
+      setNow(Date.now());
+      if (date) select(mode, date);
+    }}/>}
+  </main>;
 }

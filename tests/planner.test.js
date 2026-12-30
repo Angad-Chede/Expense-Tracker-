@@ -115,13 +115,22 @@ test("Only spending charts and essential controls appear on the dashboard", asyn
       assert.ok(html.includes(label), label);
     }
     assert.match(html, /No spending recorded/);
+    for (const label of ["Chart preview", "Add payment", "Set budget", "Search transactions"]) {
+      assert.ok(html.includes(label), label);
+    }
+    assert.equal(values.size, 0);
     assert.doesNotMatch(html, /Demo data|Monthly budget|Spending calendar|Voice|Spotify|NaN|undefined/);
     const { indiaDay } = await server.ssrLoadModule("/src/utils/daily.js");
     updateEntry(null, { ...entry, date: indiaDay() });
     const real = dashboard();
     assert.match(real, /12\.34/);
     assert.match(real, /Food &amp; Dining/);
-    assert.doesNotMatch(real, /No spending recorded|NaN/);
+    assert.match(real, /Coffee/);
+    assert.doesNotMatch(real, /No spending recorded|Chart preview|NaN/);
+    localStorage.setItem("userProfile", JSON.stringify({ monthlyBudget: 100 }));
+    const planned = dashboard();
+    assert.match(planned, /87\.66 left/);
+    assert.match(planned, /Edit budget/);
   } finally {
     await server.close();
   }

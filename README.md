@@ -6,7 +6,9 @@ Run npm ci and npm run dev for the local React app. Use npm test, npm run lint a
 
 ## Spending
 
-Daily shows today's recorded spending and the seven days ending on the selected date. Monthly shows each day of the calendar month. Yearly shows all twelve months. Select a bar to see a shorter period or use the arrows and date picker. The ring groups expenses by category or payee. Income and credits are excluded. India time sets the current date. Only recorded payments are counted.
+The dashboard opens on the current month. Daily shows the selected day's spending with seven days of context. Monthly shows each day of the calendar month. Yearly shows all twelve months. Select a point on the line to open that period, or use the arrows and date picker. The chart menu switches between individual and cumulative amounts. A new ledger shows a labeled chart preview until a payment is recorded. The ring groups expenses by category or payee. Income and credits are excluded. India time sets the current date.
+
+Use Add payment to record an expense and Set budget to choose a recurring monthly limit. Search transaction history within the selected period by payee, category, amount or date. Select a payment to edit or remove it.
 
 ## Personal sync
 
